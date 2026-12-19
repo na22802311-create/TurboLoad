@@ -75,4 +75,12 @@ jobs:
       - name: Buat GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" "TurboLoad-$TAG.apk" "TurboLoad-$TAG.apk.sha256" --title "TurboLoad $TAG" --notes-file notes.md
+        # Release bisa sudah dibuat manual lewat situs GitHub: kalau begitu, isi saja aset dan catatannya.
+        run: |
+          FILES=("TurboLoad-$TAG.apk" "TurboLoad-$TAG.apk.sha256")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+            gh release edit "$TAG" --title "TurboLoad $TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "TurboLoad $TAG" --notes-file notes.md
+          fi
