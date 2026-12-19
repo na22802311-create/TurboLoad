@@ -1,6 +1,9 @@
 name: Build (dev)
 # Build + test untuk pengembangan. Hasilnya artifact bertanda tangan debug, BUKAN rilis.
 # Rilis resmi (untuk updater) hanya dibuat oleh release.yml saat tag v* di-push.
+# APK dev diunggah sebagai PRERELEASE: endpoint releases/latest mengabaikannya, jadi updater tidak pernah melihatnya.
+permissions:
+  contents: write
 on:
   push:
     branches: [main]
@@ -19,3 +22,11 @@ jobs:
         with:
           name: TurboLoad-dev-apk
           path: app/build/outputs/apk/release/*.apk
+      - name: Unggah APK dev sebagai prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/TurboLoad.apk TurboLoad-dev.apk
+          gh release create "dev-${{ github.run_number }}" TurboLoad-dev.apk --prerelease \
+            --title "Dev build ${{ github.run_number }} (debug-signed, not for updates)" \
+            --notes "Build pengembangan dari commit ${{ github.sha }}. Ditandatangani kunci debug sementara: tidak bisa di-update dari/ke build lain, dan tidak dipakai oleh updater."
