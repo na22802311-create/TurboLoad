@@ -34,6 +34,9 @@ enum class Category(val label: String) {
     }
 }
 
+/** Heuristik murah: ekstensi di URL dikenali sebagai berkas (video, arsip, dokumen, APK, ...). */
+fun looksLikeDownload(url: String) = Category.of(Names.fromUrl(url), null) != Category.OTHER
+
 fun statusLabel(s: Status) = when (s) {
     Status.QUEUED -> "Antre"
     Status.DOWNLOADING -> "Mengunduh"

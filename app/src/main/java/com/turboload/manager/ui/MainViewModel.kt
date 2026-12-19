@@ -52,6 +52,14 @@ class MainViewModel(private val app: TurboLoadApp) : ViewModel() {
 
     suspend fun add(r: AddRequest, allowDuplicate: Boolean = false) = c.addDownload(r, allowDuplicate)
 
+    /** Info berkas untuk dialog konfirmasi; gagal (mis. HTTP 403) dikembalikan sebagai Result, bukan crash. */
+    suspend fun peek(p: AddPrefill): Result<LinkInfo> = runCatching {
+        c.manager.peek(DownloadEntity(url = p.url, fileName = "", headers = p.headers, cookie = p.cookie, userAgent = p.userAgent))
+    }
+
+    suspend fun addExternal(p: AddPrefill, start: Boolean) =
+        add(AddRequest(p.url, p.fileName, headers = p.headers, cookie = p.cookie, userAgent = p.userAgent, startNow = start))
+
     fun pause(id: Long) = c.manager.pause(id)
     fun resume(id: Long) = c.manager.resume(id)
     fun cancel(id: Long) = c.manager.cancel(id)

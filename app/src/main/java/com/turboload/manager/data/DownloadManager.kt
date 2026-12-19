@@ -27,6 +27,7 @@ class DownloadManager(
     private val engine = DownloadEngine(ctx, dao, settings)
     val live get() = engine.live
     val activeCount = MutableStateFlow(0)
+    suspend fun peek(d: DownloadEntity) = engine.peek(d)
 
     init {
         scope.launch {

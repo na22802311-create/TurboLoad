@@ -18,6 +18,9 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 import kotlin.math.min
 
+/** Hasil membaca byte pertama sebuah URL: dipakai dialog konfirmasi dan probe engine. */
+data class LinkInfo(val name: String, val size: Long, val mime: String?, val ranges: Boolean, val etag: String?)
+
 data class Live(val downloaded: Long, val total: Long, val speed: Long)
 
 private const val UNKNOWN_END = Long.MAX_VALUE - 1
@@ -106,9 +109,9 @@ class DownloadEngine(
         }
     }
 
-    private suspend fun probe(d: DownloadEntity): DownloadEntity {
-        val req = request(d) { header("Range", "bytes=0-0") }
-        client.newCall(req).execute().use { r ->
+    /** Meminta byte pertama untuk membaca nama, ukuran, MIME dan dukungan Range. Melempar HttpException jika server menolak. */
+    suspend fun peek(d: DownloadEntity): LinkInfo = withContext(Dispatchers.IO) {
+        client.newCall(request(d) { header("Range", "bytes=0-0") }).execute().use { r ->
             if (r.code >= 400 && r.code != 416) throw HttpException(r.code)
             var total = -1L
             var ranges = false
@@ -121,19 +124,24 @@ class DownloadEngine(
                 else -> total = r.header("Content-Length")?.toLongOrNull() ?: -1
             }
             val mime = r.header("Content-Type")?.substringBefore(';')?.trim()
-            val name = if (d.nameLocked) d.fileName else Names.sanitize(
+            val name = Names.sanitize(
                 Names.withExtension(
                     Names.fromDisposition(r.header("Content-Disposition")) ?: Names.fromUrl(r.request.url.toString()), mime
                 )
             )
-            val n = d.copy(
-                totalBytes = total, resumable = ranges, fileName = name, mimeType = mime,
-                etag = r.header("ETag"),
-                category = com.turboload.manager.domain.Category.of(name, mime).name, probed = true,
-            )
-            dao.update(n)
-            return n
+            LinkInfo(name, total, mime, ranges, r.header("ETag"))
         }
+    }
+
+    private suspend fun probe(d: DownloadEntity): DownloadEntity {
+        val i = peek(d)
+        val name = if (d.nameLocked) d.fileName else i.name
+        val n = d.copy(
+            totalBytes = i.size, resumable = i.ranges, fileName = name, mimeType = i.mime, etag = i.etag,
+            category = com.turboload.manager.domain.Category.of(name, i.mime).name, probed = true,
+        )
+        dao.update(n)
+        return n
     }
 
     private suspend fun loadSegments(d: DownloadEntity, part: File, ranges: Boolean, segs: MutableList<Seg>) {

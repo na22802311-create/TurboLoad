@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.turboload.manager.domain.AddResult
+import com.turboload.manager.domain.looksLikeDownload
 
 private val tabs = listOf(
     "Beranda" to Icons.Rounded.Home,
@@ -19,25 +21,44 @@ private val tabs = listOf(
 )
 
 @Composable
-fun TurboLoadRoot(vm: MainViewModel, pendingUrl: String?, clipUrl: String?, onPendingHandled: () -> Unit, onClipHandled: () -> Unit) {
+fun TurboLoadRoot(vm: MainViewModel, pending: AddPrefill?, clipUrl: String?, onPendingHandled: () -> Unit, onClipHandled: () -> Unit) {
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     var stage by rememberSaveable { mutableIntStateOf(0) } // 0 splash, 1 onboarding, 2 utama
     when (stage) {
         0 -> SplashScreen { stage = if (prefs.onboarded) 2 else 1 }
         1 -> OnboardingScreen { vm.update { it.copy(onboarded = true) }; stage = 2 }
-        else -> MainScaffold(vm, pendingUrl, clipUrl, onPendingHandled, onClipHandled)
+        else -> MainScaffold(vm, pending, clipUrl, onPendingHandled, onClipHandled)
     }
 }
 
 @Composable
-private fun MainScaffold(vm: MainViewModel, pendingUrl: String?, clipUrl: String?, onPendingHandled: () -> Unit, onClipHandled: () -> Unit) {
+private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: String?, onPendingHandled: () -> Unit, onClipHandled: () -> Unit) {
     val ctx = LocalContext.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var addDialog by remember { mutableStateOf<AddPrefill?>(null) }
     val browser = remember { BrowserHolder(ctx) { addDialog = it } }
 
-    LaunchedEffect(pendingUrl) {
-        if (pendingUrl != null) { addDialog = AddPrefill(url = pendingUrl); onPendingHandled() }
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    var confirm by remember { mutableStateOf<AddPrefill?>(null) }
+
+    // Link dari browser/aplikasi lain: satu per satu. Tanpa konfirmasi hanya untuk berkas yang jelas
+    // (bertipe MIME file atau ekstensi dikenal); teks biasa yang dibagikan selalu ditanyakan dulu.
+    LaunchedEffect(pending, confirm) {
+        val p = pending ?: return@LaunchedEffect
+        if (confirm != null) return@LaunchedEffect
+        val supported = p.mime.isNotBlank() || looksLikeDownload(p.url)
+        if ((!prefs.askBefore || prefs.alwaysUse) && supported) {
+            val r = vm.addExternal(p, prefs.autoStart)
+            toast(ctx, when (r) {
+                is AddResult.Added -> if (prefs.autoStart) "TurboLoad Download Started" else "Added to TurboLoad (paused)"
+                is AddResult.Duplicate -> "Already in TurboLoad"
+                is AddResult.Invalid -> r.reason
+            })
+        } else confirm = p
+        onPendingHandled()
+    }
+    LaunchedEffect(clipUrl, confirm) {
+        if (clipUrl != null && confirm == null) { confirm = AddPrefill(url = clipUrl); onClipHandled() }
     }
 
     Scaffold(
@@ -63,11 +84,5 @@ private fun MainScaffold(vm: MainViewModel, pendingUrl: String?, clipUrl: String
 
     addDialog?.let { AddDownloadDialog(it, vm) { addDialog = null } }
 
-    if (clipUrl != null) AlertDialog(
-        onDismissRequest = onClipHandled,
-        title = { Text("Link terdeteksi") },
-        text = { Text("TurboLoad menemukan link di clipboard:\n$clipUrl\n\nUnduh dengan TurboLoad?") },
-        confirmButton = { TextButton({ addDialog = AddPrefill(url = clipUrl); onClipHandled() }) { Text("Unduh") } },
-        dismissButton = { TextButton(onClipHandled) { Text("Abaikan") } },
-    )
+    confirm?.let { ExternalDownloadDialog(it, vm) { confirm = null } }
 }

@@ -72,10 +72,28 @@ fun SettingsScreen(vm: MainViewModel) {
                 FilterChip(!p.wifiOnly, { vm.update { it.copy(wifiOnly = false) } }, label = { Text("Wi-Fi + data seluler") })
                 FilterChip(p.wifiOnly, { vm.update { it.copy(wifiOnly = true) } }, label = { Text("Hanya Wi-Fi") })
             }
-            SwitchRow("Deteksi link di clipboard", p.clipboardWatch) { v -> vm.update { it.copy(clipboardWatch = v) } }
             OutlinedTextField(
                 uaText, { uaText = it; vm.update { s -> s.copy(userAgent = it) } },
                 label = { Text("User-Agent") }, modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        SectionCard("Browser Integration") {
+            SwitchRow("Enable External Browser Integration", p.extEnabled) { v -> vm.update { it.copy(extEnabled = v) }; setBrowserIntegration(ctx, v) }
+            SwitchRow("Always Open Supported Downloads in TurboLoad", p.alwaysUse) { v -> vm.update { it.copy(alwaysUse = v) } }
+            SwitchRow("Ask Before Downloading", p.askBefore) { v -> vm.update { it.copy(askBefore = v) } }
+            SwitchRow("Automatically Start Download", p.autoStart) { v -> vm.update { it.copy(autoStart = v) } }
+            SwitchRow("Detect Download Links", p.detectLinks) { v -> vm.update { it.copy(detectLinks = v) } }
+            SwitchRow("Enable Clipboard Detection", p.clipboardWatch) { v -> vm.update { it.copy(clipboardWatch = v) } }
+            Text(
+                "Detect Download Links: clipboard only suggests links that look like files (zip, mp4, pdf, apk…). " +
+                    "Always Open / Ask Before apply to links sent by other apps that are clearly files; shared plain text is always asked.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                "How it works: Android decides which app opens a link. When a browser offers \"Open with\", pick TurboLoad (tap Always to make it the default for file links). " +
+                    "Chrome, Brave, Opera, Firefox, Edge and Samsung Internet start their own built-in download when you tap a file link, and Android gives other apps no way to intercept that. " +
+                    "For those browsers: long-press the link > Share > TurboLoad, select the link text > TurboLoad, or copy the link.",
+                style = MaterialTheme.typography.bodySmall,
             )
         }
         SectionCard("Penyimpanan") {

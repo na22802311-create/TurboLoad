@@ -26,7 +26,7 @@ import java.util.Date
 
 data class AddPrefill(
     val url: String = "", val fileName: String = "", val headers: String = "",
-    val cookie: String = "", val userAgent: String = "",
+    val cookie: String = "", val userAgent: String = "", val mime: String = "",
 )
 
 private fun nextOccurrence(hour: Int, minute: Int): Long {
