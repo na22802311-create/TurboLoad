@@ -49,10 +49,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(i: Intent?) {
+        val url = { t: CharSequence? -> t?.let { Regex("https?://\\S+").find(it)?.value } }
         when (i?.action) {
-            Intent.ACTION_SEND -> pending = i.getStringExtra(Intent.EXTRA_TEXT)?.let { t ->
-                Regex("https?://\\S+").find(t)?.value
-            }
+            Intent.ACTION_SEND -> pending = url(i.getStringExtra(Intent.EXTRA_TEXT))
+            Intent.ACTION_PROCESS_TEXT -> pending = url(i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT))
             Intent.ACTION_VIEW -> pending = i.dataString
         }
     }
