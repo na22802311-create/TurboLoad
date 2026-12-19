@@ -28,7 +28,7 @@ private const val MAX_RETRY = 6
 private class FatalException(msg: String) : IOException(msg)
 private class HttpException(val code: Int) : IOException("HTTP $code")
 
-/** Satu bagian file [start..end]; end bisa mengecil saat bagian ini dibelah (dynamic segmentation). */
+/** Satu bagian file dari start sampai end; end bisa mengecil saat bagian ini dibelah (dynamic segmentation). */
 private class Seg(val start: Long, @Volatile var end: Long, pos0: Long) {
     val pos = AtomicLong(pos0)
     fun remaining(): Long = max(0L, end + 1 - pos.get())
