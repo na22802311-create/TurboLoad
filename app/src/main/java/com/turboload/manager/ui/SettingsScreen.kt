@@ -108,6 +108,14 @@ fun SettingsScreen(vm: MainViewModel, onOpen: (String) -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+        SectionCard("Browser") {
+            val ab = vm.adblock
+            val abp by ab.prefs.collectAsStateWithLifecycle()
+            val abs by ab.stats.collectAsStateWithLifecycle()
+            Text("AdBlock: ${if (abp.enabled) "ON" else "OFF"}  •  ${abs.requests} requests blocked", style = MaterialTheme.typography.bodySmall)
+            Text("Works only inside TurboLoad's built-in browser. It never affects Chrome, Brave, Opera, Firefox, Edge or other apps.", style = MaterialTheme.typography.bodySmall)
+            Button({ onOpen("adblock") }) { Text("AdBlock") }
+        }
         SectionCard("Penyimpanan") {
             Text(
                 if (p.saveTreeUri.isBlank()) "Folder: Android/data/com.turboload.manager/files/TurboLoad (bawaan)"

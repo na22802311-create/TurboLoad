@@ -66,6 +66,7 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
 
     UpdateDialog(vm.updates)
     if (page == "history") { UpdateHistoryScreen(vm.updates) { page = "" }; return }
+    if (page == "adblock") { AdBlockScreen(vm.adblock) { page = "" }; return }
 
     Scaffold(
         topBar = { BrandTopBar(tabs[tab].first) },
@@ -81,7 +82,7 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
             when (tab) {
                 0 -> HomeScreen(vm) { addDialog = AddPrefill() }
                 1 -> DownloadsScreen(vm) { addDialog = AddPrefill() }
-                2 -> BrowserScreen(browser) { addDialog = it }
+                2 -> BrowserScreen(browser, { page = "adblock" }) { addDialog = it }
                 3 -> FilesScreen(vm)
                 else -> SettingsScreen(vm) { page = it }
             }

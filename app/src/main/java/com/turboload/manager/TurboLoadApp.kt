@@ -3,6 +3,7 @@ package com.turboload.manager
 import android.app.Application
 import android.content.Context
 import androidx.room.Room
+import com.turboload.manager.adblock.AdBlock
 import com.turboload.manager.data.AppDatabase
 import com.turboload.manager.data.AppSettings
 import com.turboload.manager.data.DownloadManager
@@ -18,6 +19,7 @@ class AppContainer(ctx: Context) {
     val manager = DownloadManager(ctx, dao, settings)
     val addDownload = AddDownloadUseCase(ctx, dao, manager, settings)
     val updates = UpdateChecker(ctx, UpdateSettings(ctx))
+    val adblock = AdBlock(ctx)
 }
 
 class TurboLoadApp : Application() {
@@ -30,5 +32,6 @@ class TurboLoadApp : Application() {
         UpdateNotificationManager.createChannel(this)
         container = AppContainer(this)
         container.updates.schedule()
+        container.adblock.start()
     }
 }
