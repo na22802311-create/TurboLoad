@@ -19,6 +19,7 @@ import com.turboload.manager.domain.formatEta
 import com.turboload.manager.domain.formatSpeed
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 
 class DownloadService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
