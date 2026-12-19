@@ -16,15 +16,25 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "0.0.1"
     }
 
+    // Kunci rilis datang dari environment (GitHub Actions Secrets), tidak pernah dari source code.
+    // Tanpa KEYSTORE_PATH (build lokal/CI pengembangan) dipakai kunci debug; APK seperti itu bukan untuk distribusi,
+    // dan release.yml menolak APK bertanda tangan debug.
+    val releaseKeystore = System.getenv("KEYSTORE_PATH")
+    signingConfigs {
+        if (releaseKeystore != null) create("release") {
+            storeFile = file(releaseKeystore)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Ditandatangani dengan kunci debug agar APK release bisa langsung diinstal.
-            // Untuk Play Store, ganti dengan keystore milik Anda sendiri.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

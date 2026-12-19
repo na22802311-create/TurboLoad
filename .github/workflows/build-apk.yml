@@ -1,10 +1,10 @@
-name: Build APK
+name: Build (dev)
+# Build + test untuk pengembangan. Hasilnya artifact bertanda tangan debug, BUKAN rilis.
+# Rilis resmi (untuk updater) hanya dibuat oleh release.yml saat tag v* di-push.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -17,10 +17,5 @@ jobs:
       - run: gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: TurboLoad-apk
+          name: TurboLoad-dev-apk
           path: app/build/outputs/apk/release/*.apk
-      - run: |
-          cp app/build/outputs/apk/release/*.apk TurboLoad.apk
-          gh release create "build-${{ github.run_number }}" TurboLoad.apk --title "TurboLoad build ${{ github.run_number }}" --notes "APK otomatis dari commit ${{ github.sha }}"
-        env:
-          GH_TOKEN: ${{ github.token }}

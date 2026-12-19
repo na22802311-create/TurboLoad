@@ -8,12 +8,16 @@ import com.turboload.manager.data.AppSettings
 import com.turboload.manager.data.DownloadManager
 import com.turboload.manager.domain.AddDownloadUseCase
 import com.turboload.manager.service.Notifications
+import com.turboload.manager.update.UpdateChecker
+import com.turboload.manager.update.UpdateNotificationManager
+import com.turboload.manager.update.UpdateSettings
 
 class AppContainer(ctx: Context) {
     val settings = AppSettings(ctx)
     val dao = Room.databaseBuilder(ctx, AppDatabase::class.java, "turboload_database").build().dao()
     val manager = DownloadManager(ctx, dao, settings)
     val addDownload = AddDownloadUseCase(ctx, dao, manager, settings)
+    val updates = UpdateChecker(ctx, UpdateSettings(ctx))
 }
 
 class TurboLoadApp : Application() {
@@ -23,6 +27,8 @@ class TurboLoadApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Notifications.createChannels(this)
+        UpdateNotificationManager.createChannel(this)
         container = AppContainer(this)
+        container.updates.schedule()
     }
 }

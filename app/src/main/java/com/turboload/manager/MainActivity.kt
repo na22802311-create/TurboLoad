@@ -22,6 +22,7 @@ import com.turboload.manager.ui.AddPrefill
 import com.turboload.manager.ui.MainViewModel
 import com.turboload.manager.ui.setBrowserIntegration
 import com.turboload.manager.ui.toPrefills
+import com.turboload.manager.update.UpdateNotificationManager
 import com.turboload.manager.ui.TurboLoadRoot
 import com.turboload.manager.ui.TurboLoadTheme
 
@@ -38,6 +39,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setBrowserIntegration(this, vm.prefs.value.extEnabled)
         if (savedInstanceState == null) handle(intent)
+        vm.updates.startupCheck()
         setContent {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
             TurboLoadTheme(prefs.theme) {
@@ -53,7 +55,11 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    private fun handle(i: Intent?) { if (i != null) queue = queue + i.toPrefills() }
+    private fun handle(i: Intent?) {
+        if (i == null) return
+        if (i.getBooleanExtra(UpdateNotificationManager.EXTRA_OPEN_UPDATE, false)) vm.updates.checkAsync(showDialog = true)
+        queue = queue + i.toPrefills()
+    }
 
     // Android 10+ hanya mengizinkan baca clipboard saat aplikasi sedang fokus.
     override fun onWindowFocusChanged(hasFocus: Boolean) {

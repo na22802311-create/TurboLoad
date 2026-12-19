@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.turboload.manager.update.UpdatePrefs
+import com.turboload.manager.update.UpdateState
 import kotlinx.coroutines.launch
 
 @Composable
@@ -28,10 +30,20 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 @Composable
-fun SettingsScreen(vm: MainViewModel) {
+fun SettingsScreen(vm: MainViewModel, onOpen: (String) -> Unit) {
     val p by vm.prefs.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    val up by vm.updates.settings.state.collectAsStateWithLifecycle()
+    val upState by vm.updates.state.collectAsStateWithLifecycle()
+    fun updateSettings(f: (UpdatePrefs) -> UpdatePrefs) { vm.updates.settings.update(f); vm.updates.schedule() }
+    fun checkNow() = scope.launch {
+        when (val s = vm.updates.check(showDialog = true)) {
+            is UpdateState.UpToDate -> toast(ctx, "TurboLoad is up to date.")
+            is UpdateState.Failed -> toast(ctx, s.message)
+            else -> {}
+        }
+    }
     var speedText by remember(p.speedLimitKbps) { mutableStateOf(p.speedLimitKbps.toString()) }
     var uaText by remember { mutableStateOf(p.userAgent) }
     val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "1.0.0" }
@@ -126,6 +138,22 @@ fun SettingsScreen(vm: MainViewModel) {
                 OutlinedButton({ importer.launch(arrayOf("application/json", "*/*")) }) { Text("Impor") }
             }
         }
+        SectionCard("Updates") {
+            SwitchRow("Automatic Update Check", up.auto) { v -> updateSettings { it.copy(auto = v) } }
+            SwitchRow("Check on App Startup", up.onStartup) { v -> updateSettings { it.copy(onStartup = v) } }
+            SwitchRow("Notify When Update Available", up.notify) { v -> updateSettings { it.copy(notify = v) } }
+            SwitchRow("Download over Wi-Fi Only", up.wifiOnly) { v -> updateSettings { it.copy(wifiOnly = v) } }
+            Text("Check Interval")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(6 to "6h", 12 to "12h", 24 to "1d", 72 to "3d", 168 to "7d").forEach { (h, l) ->
+                    FilterChip(up.intervalHours == h, { updateSettings { it.copy(intervalHours = h) } }, label = { Text(l) })
+                }
+            }
+            Button({ checkNow() }, enabled = upState !is UpdateState.Checking) {
+                Text(if (upState is UpdateState.Checking) "Checking…" else "Check for Updates")
+            }
+            Text("TurboLoad never downloads or installs an update silently: you approve every update, and Android's installer asks again.", style = MaterialTheme.typography.bodySmall)
+        }
         SectionCard("Tentang aplikasi") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TurboLogo(56.dp)
@@ -139,6 +167,10 @@ fun SettingsScreen(vm: MainViewModel) {
             Text("TurboLoad adalah aplikasi Android Advanced Download Manager yang dirancang untuk memberikan pengalaman download cepat, stabil, dan efisien seperti Internet Download Manager (IDM) di PC.")
             Text("\"Download Faster. Download Smarter.\"", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
             Text("© TurboLoad Team", style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ checkNow() }, enabled = upState !is UpdateState.Checking) { Text("Check for Updates") }
+                OutlinedButton({ onOpen("history") }) { Text("Update History") }
+            }
         }
     }
 }

@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.turboload.manager.domain.AddResult
+import com.turboload.manager.update.UpdateDialog
+import com.turboload.manager.update.UpdateHistoryScreen
 import com.turboload.manager.domain.looksLikeDownload
 
 private val tabs = listOf(
@@ -35,6 +37,7 @@ fun TurboLoadRoot(vm: MainViewModel, pending: AddPrefill?, clipUrl: String?, onP
 private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: String?, onPendingHandled: () -> Unit, onClipHandled: () -> Unit) {
     val ctx = LocalContext.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var page by rememberSaveable { mutableStateOf("") }
     var addDialog by remember { mutableStateOf<AddPrefill?>(null) }
     val browser = remember { BrowserHolder(ctx) { addDialog = it } }
 
@@ -61,6 +64,9 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
         if (clipUrl != null && confirm == null) { confirm = AddPrefill(url = clipUrl); onClipHandled() }
     }
 
+    UpdateDialog(vm.updates)
+    if (page == "history") { UpdateHistoryScreen(vm.updates) { page = "" }; return }
+
     Scaffold(
         topBar = { BrandTopBar(tabs[tab].first) },
         bottomBar = {
@@ -77,7 +83,7 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
                 1 -> DownloadsScreen(vm) { addDialog = AddPrefill() }
                 2 -> BrowserScreen(browser) { addDialog = it }
                 3 -> FilesScreen(vm)
-                else -> SettingsScreen(vm)
+                else -> SettingsScreen(vm) { page = it }
             }
         }
     }

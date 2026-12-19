@@ -26,6 +26,7 @@ class MainViewModel(private val app: TurboLoadApp) : ViewModel() {
     private val c = app.container
     private val dao = c.dao
     val prefs = c.settings.state
+    val updates get() = c.updates
 
     val downloads: StateFlow<List<DownloadUi>> = combine(dao.observeAll(), c.manager.live) { list, live ->
         list.map { d ->
