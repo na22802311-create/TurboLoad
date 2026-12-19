@@ -1,0 +1,130 @@
+package com.turboload.manager.ui
+
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.turboload.manager.TurboLoadApp
+import com.turboload.manager.data.*
+import com.turboload.manager.domain.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+data class DownloadUi(val d: DownloadEntity, val downloaded: Long, val total: Long, val speed: Long) {
+    val progress get() = if (total > 0) (downloaded.toFloat() / total).coerceIn(0f, 1f) else 0f
+    val etaSeconds get() = if (speed > 0 && total > 0) (total - downloaded) / speed else -1L
+}
+
+data class Stats(val total: Int = 0, val active: Int = 0, val done: Int = 0, val failed: Int = 0, val bytes: Long = 0, val speed: Long = 0)
+
+class MainViewModel(private val app: TurboLoadApp) : ViewModel() {
+    private val c = app.container
+    private val dao = c.dao
+    val prefs = c.settings.state
+
+    val downloads: StateFlow<List<DownloadUi>> = combine(dao.observeAll(), c.manager.live) { list, live ->
+        list.map { d ->
+            val l = live[d.id]
+            DownloadUi(d, l?.downloaded ?: d.downloadedBytes, if (l != null && l.total > 0) l.total else d.totalBytes, l?.speed ?: 0)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val stats: StateFlow<Stats> = downloads.map { l ->
+        Stats(
+            total = l.size,
+            active = l.count { it.d.status in setOf(Status.DOWNLOADING, Status.QUEUED, Status.WAITING_NETWORK) },
+            done = l.count { it.d.status == Status.COMPLETED },
+            failed = l.count { it.d.status == Status.FAILED },
+            bytes = l.sumOf { it.downloaded.coerceAtLeast(0) },
+            speed = l.sumOf { it.speed },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Stats())
+
+    val speedHistory: StateFlow<List<Float>> = c.manager.live
+        .map { it.values.sumOf { v -> v.speed }.toFloat() }
+        .runningFold(emptyList<Float>()) { acc, s -> (acc + s).takeLast(60) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    suspend fun add(r: AddRequest, allowDuplicate: Boolean = false) = c.addDownload(r, allowDuplicate)
+
+    fun pause(id: Long) = c.manager.pause(id)
+    fun resume(id: Long) = c.manager.resume(id)
+    fun cancel(id: Long) = c.manager.cancel(id)
+    fun restart(id: Long) = c.manager.restart(id)
+    fun delete(id: Long, withFile: Boolean) = c.manager.delete(id, withFile)
+
+    fun update(f: (Prefs) -> Prefs) { c.settings.update(f); c.manager.pump() }
+
+    fun networkInfo(): String {
+        val cm = app.getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "Offline"
+        val t = when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Seluler"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            else -> "Jaringan"
+        }
+        val mbps = caps.linkDownstreamBandwidthKbps / 1000
+        return if (mbps > 0) "$t • ±$mbps Mbps (perkiraan sistem)" else t
+    }
+
+    // ---- Operasi berkas ----
+    suspend fun rename(d: DownloadEntity, newName: String): Boolean = withContext(Dispatchers.IO) {
+        val path = d.filePath ?: return@withContext false
+        val clean = Names.sanitize(newName)
+        val np = Storage.rename(app, path, clean) ?: return@withContext false
+        dao.update(d.copy(filePath = np, fileName = Storage.displayName(app, np), nameLocked = true))
+        true
+    }
+
+    suspend fun move(d: DownloadEntity, folder: File): Boolean = withContext(Dispatchers.IO) {
+        val path = d.filePath ?: return@withContext false
+        val np = Storage.move(path, folder) ?: return@withContext false
+        dao.update(d.copy(filePath = np))
+        true
+    }
+
+    suspend fun createFolder(name: String) = withContext(Dispatchers.IO) {
+        Storage.createFolder(app, prefs.value.saveTreeUri, name)
+    }
+
+    fun folders(): List<File> = Storage.folders(app)
+
+    // ---- Ekspor/impor daftar + konfigurasi (password dan cookie sengaja tidak diekspor) ----
+    suspend fun export(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val arr = JSONArray()
+            dao.observeAll().first().forEach {
+                arr.put(JSONObject().put("url", it.url).put("fileName", it.fileName).put("headers", it.headers))
+            }
+            val json = JSONObject().put("app", "TurboLoad").put("version", 1)
+                .put("settings", c.settings.toJson()).put("downloads", arr)
+            app.contentResolver.openOutputStream(uri, "w")!!.use { it.write(json.toString(2).toByteArray()) }
+        }.isSuccess
+    }
+
+    /** Mengembalikan jumlah unduhan yang ditambahkan (dalam keadaan jeda), atau -1 jika berkas tidak valid. */
+    suspend fun import(uri: Uri): Int = withContext(Dispatchers.IO) {
+        runCatching {
+            val text = app.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+            val json = JSONObject(text)
+            require(json.optString("app") == "TurboLoad")
+            json.optJSONObject("settings")?.let { c.settings.applyJson(it) }
+            var n = 0
+            val arr = json.optJSONArray("downloads") ?: JSONArray()
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                val r = c.addDownload(
+                    AddRequest(o.getString("url"), o.optString("fileName"), headers = o.optString("headers"), startNow = false)
+                )
+                if (r is AddResult.Added) n++
+            }
+            n
+        }.getOrDefault(-1)
+    }
+}
