@@ -17,20 +17,6 @@ Package: `com.turboload.manager` · Android 8.0+ (minSdk 26) · Kotlin, Jetpack 
 APK bertanda tangan ada di halaman **Releases** repo ini (`TurboLoad-vX.Y.Z.apk` dan file `.sha256`).
 Build `dev-N` (prarilis) ditandatangani kunci debug sementara dan hanya untuk uji coba. Jangan dipasang di atas versi rilis, karena tanda tangannya berbeda.
 
-## Build lokal
-1. Buka di **Android Studio** (Koala 2024.1+, JDK 17), tunggu Gradle sync.
-2. Uji: `./gradlew :app:testDebugUnitTest`
-3. APK debug: `./gradlew assembleDebug` → `app/build/outputs/apk/debug/TurboLoad.apk`.
-   `assembleRelease` tanpa keystore jatuh ke kunci debug (hanya untuk uji, bukan produksi).
-
-## Rilis (GitHub Actions)
-- Push ke `main` menjalankan **Build (dev)**: uji unit, build, lalu prarilis `dev-N`.
-- Tag `v*` menjalankan **Release**: build bertanda tangan, lalu mengunggah APK dan `.sha256` ke Release.
-  Workflow menolak rilis jika: secret kurang, tag ≠ `v<versionName>`, `versionCode` tidak naik, atau APK bertanda kunci debug.
-- Secrets repo (jangan simpan keystore atau password di kode): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-- Langkah rilis baru: naikkan `versionCode` dan `versionName` di `app/build.gradle.kts`, push, lalu buat Release dengan tag `v<versionName>`.
-- Pembaruan di aplikasi membaca `releases/latest` tanpa login, jadi repo harus **public**.
-
 ## Struktur
 - `data/` Room (`turboload_database`), `DownloadEngine`, `DownloadManager`, `Storage` (SAF + folder bawaan), `Crypto` (Keystore).
 - `domain/` kategori, format, `AddDownloadUseCase` (validasi URL, deteksi duplikat).
