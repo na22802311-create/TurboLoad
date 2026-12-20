@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.turboload.manager.R
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.turboload.manager.domain.AddResult
@@ -15,12 +17,13 @@ import com.turboload.manager.update.UpdateHistoryScreen
 import com.turboload.manager.domain.looksLikeDownload
 
 private val tabs = listOf(
-    "Beranda" to Icons.Rounded.Home,
-    "Unduhan" to Icons.Rounded.Download,
-    "Browser" to Icons.Rounded.Public,
-    "Berkas" to Icons.Rounded.Folder,
-    "Pengaturan" to Icons.Rounded.Settings,
+    R.string.nav_home to Icons.Rounded.Home,
+    R.string.nav_downloads to Icons.Rounded.Download,
+    R.string.nav_browser to Icons.Rounded.Public,
+    R.string.nav_files to Icons.Rounded.Folder,
+    R.string.nav_settings to Icons.Rounded.Settings,
 )
+private const val BROWSER_TAB = 2
 
 @Composable
 fun TurboLoadRoot(vm: MainViewModel, pending: AddPrefill?, clipUrl: String?, onPendingHandled: () -> Unit, onClipHandled: () -> Unit) {
@@ -69,20 +72,17 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
     if (page == "adblock") { AdBlockScreen(vm.adblock) { page = "" }; return }
 
     Scaffold(
-        topBar = { BrandTopBar(tabs[tab].first) },
-        bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { i, (label, icon) ->
-                    NavigationBarItem(tab == i, { tab = i }, icon = { Icon(icon, label) }, label = { Text(label) })
-                }
-            }
-        },
+        // Browser memakai toolbar sendiri di paling atas (address bar), tanpa judul aplikasi di atasnya.
+        topBar = { if (tab != BROWSER_TAB) BrandTopBar(stringResource(tabs[tab].first)) },
+        bottomBar = { TurboNavBar(tabs, tab) { tab = it } },
     ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
+        // Tanpa topBar, toolbar browser sendiri yang menangani inset status bar agar warnanya menyambung.
+        val content = if (tab == BROWSER_TAB) PaddingValues(bottom = pad.calculateBottomPadding()) else pad
+        Box(Modifier.padding(content).fillMaxSize()) {
             when (tab) {
                 0 -> HomeScreen(vm) { addDialog = AddPrefill() }
                 1 -> DownloadsScreen(vm) { addDialog = AddPrefill() }
-                2 -> BrowserScreen(browser, { page = "adblock" }) { addDialog = it }
+                2 -> BrowserScreen(browser, { page = "adblock" }, { addDialog = it }) { confirm = it }
                 3 -> FilesScreen(vm)
                 else -> SettingsScreen(vm) { page = it }
             }

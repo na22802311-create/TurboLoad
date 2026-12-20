@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_downloads">Unduhan</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_files">Berkas</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <string name="browser_back">Kembali</string>
+    <string name="browser_forward">Maju</string>
+    <string name="browser_reload">Muat ulang</string>
+    <string name="browser_adblock">AdBlock</string>
+    <string name="browser_media">Media terdeteksi</string>
+    <string name="browser_url_hint">Cari atau masukkan URL</string>
+    <string name="browser_paste">Tempel</string>
+    <string name="browser_clear">Hapus</string>
+    <string name="browser_clip_found">URL clipboard terdeteksi</string>
+    <string name="browser_clip_download">Unduh dengan TurboLoad</string>
+    <string name="dismiss">Tutup</string>
+</resources>

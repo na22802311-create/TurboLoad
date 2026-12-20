@@ -26,6 +26,31 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import android.content.ClipboardManager
+import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import com.turboload.manager.R
+import com.turboload.manager.domain.looksLikeDownload
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.turboload.manager.TurboLoadApp
 import com.turboload.manager.adblock.Kind
 import com.turboload.manager.adblock.T
@@ -38,6 +63,7 @@ private val MEDIA_EXT = setOf("mp4", "mkv", "webm", "mp3", "m4a", "aac", "ogg", 
 class BrowserHolder @SuppressLint("SetJavaScriptEnabled") constructor(ctx: Context, onDownload: (AddPrefill) -> Unit) {
     private val ab = (ctx.applicationContext as TurboLoadApp).container.adblock
     var url by mutableStateOf("")
+    var usedClip by mutableStateOf("") // URL clipboard yang sudah dibuka; tidak ditawarkan lagi
     var host by mutableStateOf("")
     var progress by mutableIntStateOf(0)
     var canGoBack by mutableStateOf(false)
@@ -137,45 +163,78 @@ class BrowserHolder @SuppressLint("SetJavaScriptEnabled") constructor(ctx: Conte
     }
 }
 
+private fun readClipText(ctx: Context): String? = runCatching {
+    val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.takeIf { it.itemCount > 0 }
+    clip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+}.getOrNull()
+
+/** URL http(s) valid dari clipboard, atau null. Dipanggil hanya saat ada interaksi pengguna/jendela fokus; isinya tidak disimpan. */
+private fun readClipUrl(ctx: Context): String? = readClipText(ctx)?.takeIf {
+    (it.startsWith("http://") || it.startsWith("https://")) && it.none(Char::isWhitespace) && it.length < 4096 && Uri.parse(it).host != null
+}
+
+private fun toTarget(input: String): String {
+    val t = input.trim()
+    return when {
+        t.startsWith("http://") || t.startsWith("https://") -> t
+        t.contains('.') && !t.contains(' ') -> "https://$t"
+        else -> "https://www.google.com/search?q=" + java.net.URLEncoder.encode(t, "UTF-8")
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BrowserScreen(b: BrowserHolder, onOpenAdBlock: () -> Unit, onDownload: (AddPrefill) -> Unit) {
-    var input by remember(b.url) { mutableStateOf(b.url) }
+fun BrowserScreen(b: BrowserHolder, onOpenAdBlock: () -> Unit, onDownload: (AddPrefill) -> Unit, onClipDownload: (AddPrefill) -> Unit) {
+    val ctx = LocalContext.current
     var showMedia by remember { mutableStateOf(false) }
     var showShield by remember { mutableStateOf(false) }
     val ab = remember { (b.webView.context.applicationContext as TurboLoadApp).container.adblock }
     val abPrefs by ab.prefs.collectAsStateWithLifecycle()
+    val urlFocus = remember { FocusRequester() }
     BackHandler(enabled = b.canGoBack) { b.webView.goBack() }
 
-    fun go() {
-        val t = input.trim()
-        val target = when {
-            t.startsWith("http://") || t.startsWith("https://") -> t
-            t.contains('.') && !t.contains(' ') -> "https://$t"
-            else -> "https://www.google.com/search?q=" + java.net.URLEncoder.encode(t, "UTF-8")
-        }
-        b.webView.loadUrl(target)
-    }
+    // Clipboard dibaca saat browser tampil / jendela kembali fokus (Android 10+ hanya mengizinkan saat fokus). Tidak pernah membuka situs sendiri.
+    var clip by remember { mutableStateOf<String?>(null) }
+    var dismissed by remember { mutableStateOf("") }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) { if (windowFocused) { delay(200); clip = readClipUrl(ctx) } }
+    val offer = clip?.takeIf { it != dismissed && it != b.usedClip && it != b.url }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ b.webView.goBack() }, enabled = b.canGoBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali") }
-            IconButton({ b.webView.goForward() }) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, "Maju") }
-            OutlinedTextField(
-                input, { input = it }, Modifier.weight(1f), singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { go() }),
-            )
-            IconButton({ b.webView.reload() }) { Icon(Icons.Rounded.Refresh, "Muat ulang") }
-            BadgedBox(badge = { if (b.pageAds + b.pageTrackers > 0) Badge { Text("${b.pageAds + b.pageTrackers}") } }) {
-                IconButton({ showShield = true }) {
-                    Icon(Icons.Rounded.Shield, "AdBlock", tint = if (abPrefs.enabled && ab.activeFor(b.host)) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
+            Row(
+                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 4.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                BarButton({ b.webView.goBack() }, b.canGoBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.browser_back)) }
+                BarButton({ b.webView.goForward() }, true) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.browser_forward)) }
+                UrlBar(b, urlFocus, Modifier.weight(1f))
+                BadgedBox(badge = { if (b.pageAds + b.pageTrackers > 0) Badge { Text("${b.pageAds + b.pageTrackers}") } }) {
+                    BarButton({ showShield = true }, true) {
+                        Icon(Icons.Rounded.Shield, stringResource(R.string.browser_adblock), tint = if (abPrefs.enabled && ab.activeFor(b.host)) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-            }
-            BadgedBox(badge = { if (b.media.isNotEmpty()) Badge { Text("${b.media.size}") } }) {
-                IconButton({ showMedia = true }) { Icon(Icons.Rounded.VideoLibrary, "Media terdeteksi") }
+                BadgedBox(badge = { if (b.media.isNotEmpty()) Badge { Text("${b.media.size}") } }) {
+                    BarButton({ showMedia = true }, true) { Icon(Icons.Rounded.VideoLibrary, stringResource(R.string.browser_media)) }
+                }
             }
         }
         if (b.progress in 1..99) LinearProgressIndicator(progress = { b.progress / 100f }, Modifier.fillMaxWidth())
+        AnimatedVisibility(offer != null) {
+            val u = offer ?: return@AnimatedVisibility
+            Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.ContentPaste, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.secondary)
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                        Text(stringResource(R.string.browser_clip_found), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        Text(u, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    TextButton({ urlFocus.requestFocus() }) { Text(stringResource(R.string.browser_paste)) }
+                    if (looksLikeDownload(u)) TextButton({ onClipDownload(AddPrefill(url = u)); dismissed = u }) { Text(stringResource(R.string.browser_clip_download)) }
+                    IconButton({ dismissed = u }) { Icon(Icons.Rounded.Close, stringResource(R.string.dismiss), Modifier.size(18.dp)) }
+                }
+            }
+        }
         AndroidView(factory = { b.webView }, modifier = Modifier.fillMaxSize())
     }
 
@@ -206,3 +265,68 @@ fun BrowserScreen(b: BrowserHolder, onOpenAdBlock: () -> Unit, onDownload: (AddP
         }
     }
 }
+
+@Composable
+private fun BarButton(onClick: () -> Unit, enabled: Boolean, icon: @Composable () -> Unit) =
+    IconButton(onClick, Modifier.size(38.dp), enabled = enabled) { icon() }
+
+/** Kolom URL: ketuk = mode edit + seluruh teks terpilih (dan URL dari clipboard ditempel bila ada). */
+@Composable
+private fun UrlBar(b: BrowserHolder, focusRequester: FocusRequester, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val cs = MaterialTheme.colorScheme
+    var focused by remember { mutableStateOf(false) }
+    var tf by remember { mutableStateOf(TextFieldValue(shortUrl(b.url))) }
+    LaunchedEffect(b.url) { if (!focused) tf = TextFieldValue(shortUrl(b.url)) }
+    val border by animateColorAsState(if (focused) cs.primary else cs.outline.copy(alpha = 0.5f), label = "urlBorder")
+
+    fun selectAll(text: String) {
+        tf = TextFieldValue(text, TextRange(0, text.length))
+        // Ketukan menaruh kursor sesudah fokus; pilih-semua diulang setelahnya agar tidak tertimpa.
+        scope.launch { delay(60); if (tf.text == text) tf = tf.copy(selection = TextRange(0, text.length)) }
+    }
+    fun submit() {
+        val t = tf.text.trim()
+        if (t.isEmpty()) return
+        if (t == readClipUrl(ctx)) b.usedClip = t
+        b.webView.loadUrl(toTarget(t))
+        keyboard?.hide(); focusManager.clearFocus()
+    }
+
+    Row(
+        modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(cs.surfaceVariant.copy(alpha = 0.7f))
+            .border(1.dp, border, RoundedCornerShape(20.dp)).padding(start = 14.dp, end = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (tf.text.isEmpty()) Text(stringResource(R.string.browser_url_hint), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 1)
+            BasicTextField(
+                tf, { tf = it }, Modifier.fillMaxWidth().focusRequester(focusRequester).onFocusChanged { s ->
+                    if (s.isFocused && !focused) selectAll(readClipUrl(ctx)?.takeIf { it != b.usedClip } ?: b.url)
+                    if (!s.isFocused && focused) tf = TextFieldValue(shortUrl(b.url))
+                    focused = s.isFocused
+                },
+                singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
+                cursorBrush = SolidColor(cs.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, keyboardType = KeyboardType.Uri),
+                keyboardActions = KeyboardActions(onGo = { submit() }),
+            )
+        }
+        if (focused) {
+            // Tombol tempel manual, untuk perangkat yang menolak pembacaan clipboard otomatis.
+            IconButton({ readClipText(ctx)?.let { selectAll(it) } }, Modifier.size(34.dp)) {
+                Icon(Icons.Rounded.ContentPaste, stringResource(R.string.browser_paste), Modifier.size(18.dp))
+            }
+            if (tf.text.isNotEmpty()) IconButton({ tf = TextFieldValue("") }, Modifier.size(34.dp)) {
+                Icon(Icons.Rounded.Close, stringResource(R.string.browser_clear), Modifier.size(18.dp))
+            }
+        } else IconButton({ b.webView.reload() }, Modifier.size(34.dp)) {
+            Icon(Icons.Rounded.Refresh, stringResource(R.string.browser_reload), Modifier.size(20.dp))
+        }
+    }
+}
+
+private fun shortUrl(u: String) = u.removePrefix("https://").removePrefix("http://").removePrefix("www.").removeSuffix("/")
