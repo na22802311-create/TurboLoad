@@ -15,8 +15,9 @@ android {
         applicationId = "com.turboload.manager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.0"
+        // Rilis lewat tombol Actions mengirim -PappVersionName/-PappVersionCode; selain itu nilai bawaan di bawah.
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 2
+        versionName = (findProperty("appVersionName") as String?) ?: "1.0.0"
     }
 
     // Kunci rilis datang dari environment (GitHub Actions Secrets), tidak pernah dari source code.

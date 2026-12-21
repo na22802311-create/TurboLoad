@@ -1,20 +1,53 @@
 name: Release
-# Buat tag baru (mis. v0.0.2) -> APK bertanda tangan + SHA-256 -> GitHub Release.
+# Dua cara rilis, hasilnya sama (APK bertanda tangan + SHA-256 -> GitHub Release):
+#  1. Actions > Release > Run workflow > pilih patch/minor/major: versi berikutnya dihitung dari tag terakhir,
+#     tag dibuat otomatis di commit main terbaru.
+#  2. Tag manual vX.Y.Z (versionName/versionCode di app/build.gradle.kts harus sudah dinaikkan).
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Jenis kenaikan versi dari tag terakhir
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+
+      - name: Tentukan versi
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "TAG=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+            echo "END=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Jalankan dari branch main"; exit 1; }
+          PREV=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)
+          IFS=. read -r MA MI PA <<< "${PREV#v}"; MA=${MA:-1}; MI=${MI:-0}; PA=${PA:-0}
+          if [ -z "$PREV" ]; then :; # belum ada tag: rilis pertama memakai 1.0.0
+          elif [ "$BUMP" = major ]; then MA=$((MA+1)); MI=0; PA=0
+          elif [ "$BUMP" = minor ]; then MI=$((MI+1)); PA=0
+          else PA=$((PA+1)); fi
+          VER="$MA.$MI.$PA"
+          git rev-parse -q --verify "refs/tags/v$VER" >/dev/null && { echo "::error::Tag v$VER sudah ada"; exit 1; }
+          echo "Rilis v$VER (sebelumnya: ${PREV:-tidak ada})"
+          echo "TAG=v$VER" >> "$GITHUB_ENV"
+          echo "END=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "PREV=$PREV" >> "$GITHUB_ENV"
+          # versionCode naik monoton dengan versi: 1.0.1 -> 1000001
+          echo "GRADLE_ARGS=-PappVersionName=$VER -PappVersionCode=$((MA*1000000+MI*1000+PA))" >> "$GITHUB_ENV"
 
       - name: Pastikan secrets penandatanganan ada
         env:
@@ -28,6 +61,7 @@ jobs:
           done
 
       - name: Pastikan tag cocok dengan versionName dan versionCode naik
+        if: github.event_name == 'push'
         run: |
           NAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           CODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
@@ -54,7 +88,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon
+        run: gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon $GRADLE_ARGS
 
       - name: Verifikasi tanda tangan, checksum, catatan rilis
         run: |
@@ -66,7 +100,7 @@ jobs:
           sha256sum "$APK" > "$APK.sha256"
           {
             echo "## TurboLoad $TAG"; echo; echo "### What's New"; echo
-            if [ -n "$PREV" ]; then RANGE="$PREV..$TAG"; else RANGE="-n 15 $TAG"; fi
+            if [ -n "$PREV" ]; then RANGE="$PREV..$END"; else RANGE="-n 15 $END"; fi
             git log --no-merges --pretty='- %s' $RANGE | grep -v '^- Merge' || true
             echo; echo "SHA-256: \`$(cut -d' ' -f1 "$APK.sha256")\`"
           } > notes.md
@@ -82,5 +116,5 @@ jobs:
             gh release upload "$TAG" "${FILES[@]}" --clobber
             gh release edit "$TAG" --title "TurboLoad $TAG" --notes-file notes.md
           else
-            gh release create "$TAG" "${FILES[@]}" --title "TurboLoad $TAG" --notes-file notes.md
+            gh release create "$TAG" "${FILES[@]}" --target "$GITHUB_SHA" --title "TurboLoad $TAG" --notes-file notes.md
           fi
