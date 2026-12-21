@@ -11,6 +11,7 @@ Package: `com.turboload.manager` · Android 8.0+ (minSdk 26) · Kotlin, Jetpack 
   Berjalan hanya di browser internal: tanpa VPN, tanpa intersepsi HTTPS, tanpa Accessibility Service, tanpa riwayat penjelajahan dikirim ke server mana pun. Tidak memengaruhi browser atau aplikasi lain.
 - **Notifikasi per unduhan:** nama, persen, kecepatan, ETA, Jeda/Lanjut/Batal.
 - **Cadangan:** ekspor dan impor daftar unduhan serta konfigurasi (password dan cookie tidak diekspor).
+- **15 bahasa:** English, Indonesia, العربية, 中文 (简体/繁體), 日本語, 한국어, Español, Français, Русский, हिन्दी, ไทย, Tiếng Việt, Türkçe, اردو. Pengaturan > Umum > Bahasa; berlaku langsung tanpa restart, mendukung RTL (Arab, Urdu). Teks ada di `res/values-*/strings.xml`; `StringsTest` memastikan semua bahasa lengkap.
 - **Pembaruan aplikasi:** cek rilis resmi di GitHub, unduh hanya setelah kamu setuju, verifikasi SHA-256 dan sertifikat penandatangan, lalu pasang lewat Package Installer tanpa uninstall.
 
 ## Unduh dan pasang
