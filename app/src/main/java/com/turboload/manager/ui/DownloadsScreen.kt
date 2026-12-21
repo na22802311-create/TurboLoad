@@ -1,5 +1,8 @@
 package com.turboload.manager.ui
 
+import androidx.annotation.StringRes
+import com.turboload.manager.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -43,8 +46,8 @@ fun DownloadCard(u: DownloadUi, vm: MainViewModel) {
                 Column(Modifier.weight(1f)) {
                     Text(d.fileName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                     val sched = if (d.scheduledAt > System.currentTimeMillis() && d.status != Status.COMPLETED)
-                        " • Jadwal ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(d.scheduledAt))}" else ""
-                    Text(statusLabel(d.status) + sched, style = MaterialTheme.typography.bodySmall, color = statusColor)
+                        stringResource(R.string.dl_scheduled, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(d.scheduledAt))) else ""
+                    Text(stringResource(statusRes(d.status)) + sched, style = MaterialTheme.typography.bodySmall, color = statusColor)
                 }
             }
             if (d.status == Status.COMPLETED) {
@@ -55,7 +58,7 @@ fun DownloadCard(u: DownloadUi, vm: MainViewModel) {
                 val pct = if (u.total > 0) " • ${(u.progress * 100).toInt()}%" else ""
                 Text("${formatBytes(u.downloaded)} / ${formatBytes(u.total)}$pct", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                 if (d.status == Status.DOWNLOADING && u.speed > 0)
-                    Text("${formatSpeed(u.speed)} • sisa ${formatEta(u.etaSeconds)} • ${if (d.resumable) "${d.connections} koneksi" else "1 koneksi"}",
+                    Text(stringResource(R.string.dl_speed_line, formatSpeed(u.speed), formatEta(ctx, u.etaSeconds), if (d.resumable) stringResource(R.string.dl_connections, d.connections) else stringResource(R.string.dl_one_connection)),
                         style = MaterialTheme.typography.bodySmall, color = cs.secondary)
             }
             d.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.error) }
@@ -63,41 +66,41 @@ fun DownloadCard(u: DownloadUi, vm: MainViewModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 when (d.status) {
                     Status.DOWNLOADING, Status.QUEUED, Status.WAITING_NETWORK -> {
-                        IconButton({ vm.pause(d.id) }) { Icon(Icons.Rounded.Pause, "Jeda") }
-                        IconButton({ vm.cancel(d.id) }) { Icon(Icons.Rounded.Close, "Batalkan") }
+                        IconButton({ vm.pause(d.id) }) { Icon(Icons.Rounded.Pause, stringResource(R.string.dl_pause)) }
+                        IconButton({ vm.cancel(d.id) }) { Icon(Icons.Rounded.Close, stringResource(R.string.dl_stop)) }
                     }
                     Status.PAUSED -> {
-                        IconButton({ vm.resume(d.id) }) { Icon(Icons.Rounded.PlayArrow, "Lanjutkan") }
-                        IconButton({ vm.cancel(d.id) }) { Icon(Icons.Rounded.Close, "Batalkan") }
+                        IconButton({ vm.resume(d.id) }) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.dl_resume)) }
+                        IconButton({ vm.cancel(d.id) }) { Icon(Icons.Rounded.Close, stringResource(R.string.dl_stop)) }
                     }
                     Status.FAILED, Status.CANCELED -> {
-                        IconButton({ vm.resume(d.id) }) { Icon(Icons.Rounded.PlayArrow, "Coba lagi") }
-                        IconButton({ vm.restart(d.id) }) { Icon(Icons.Rounded.Refresh, "Mulai ulang") }
+                        IconButton({ vm.resume(d.id) }) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.dl_retry)) }
+                        IconButton({ vm.restart(d.id) }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.dl_restart)) }
                     }
                     Status.COMPLETED -> {
-                        IconButton({ d.filePath?.let { openWithGuard(ctx, d.category, it, d.mimeType) } }) { Icon(Icons.Rounded.OpenInNew, "Buka") }
-                        IconButton({ vm.restart(d.id) }) { Icon(Icons.Rounded.Refresh, "Unduh ulang") }
+                        IconButton({ d.filePath?.let { openWithGuard(ctx, d.category, it, d.mimeType) } }) { Icon(Icons.Rounded.OpenInNew, stringResource(R.string.dl_open)) }
+                        IconButton({ vm.restart(d.id) }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.dl_redownload)) }
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.Delete, "Hapus") }
+                IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.Delete, stringResource(R.string.dl_delete)) }
             }
         }
     }
 
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
-        title = { Text("Hapus unduhan?") },
+        title = { Text(stringResource(R.string.dl_delete_title)) },
         text = {
             Column {
                 Text(d.fileName)
                 if (d.status == Status.COMPLETED) Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(alsoFile, { alsoFile = it }); Text("Hapus juga berkas dari penyimpanan")
+                    Checkbox(alsoFile, { alsoFile = it }); Text(stringResource(R.string.dl_delete_file))
                 }
             }
         },
-        confirmButton = { TextButton({ vm.delete(d.id, alsoFile && d.status == Status.COMPLETED); confirmDelete = false }) { Text("Hapus") } },
-        dismissButton = { TextButton({ confirmDelete = false }) { Text("Batal") } },
+        confirmButton = { TextButton({ vm.delete(d.id, alsoFile && d.status == Status.COMPLETED); confirmDelete = false }) { Text(stringResource(R.string.dl_delete)) } },
+        dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.dl_cancel)) } },
     )
 }
 
@@ -114,15 +117,15 @@ fun ApkGuardDialog() {
     apkPending?.let { (path, mime) ->
         AlertDialog(
             onDismissRequest = { apkPending = null },
-            title = { Text("Buka berkas APK?") },
-            text = { Text("Memasang APK dari sumber tidak dikenal dapat membahayakan perangkat. Lanjutkan hanya jika Anda memercayai sumbernya.") },
-            confirmButton = { TextButton({ apkPending = null; openFile(ctx, path, mime) }) { Text("Lanjutkan") } },
-            dismissButton = { TextButton({ apkPending = null }) { Text("Batal") } },
+            title = { Text(stringResource(R.string.dl_apk_title)) },
+            text = { Text(stringResource(R.string.dl_apk_body)) },
+            confirmButton = { TextButton({ apkPending = null; openFile(ctx, path, mime) }) { Text(stringResource(R.string.dl_continue)) } },
+            dismissButton = { TextButton({ apkPending = null }) { Text(stringResource(R.string.dl_cancel)) } },
         )
     }
 }
 
-private enum class Filter(val label: String) { ALL("Semua"), ACTIVE("Aktif"), PAUSED("Jeda"), DONE("Selesai"), FAILED("Gagal") }
+private enum class Filter(@StringRes val labelRes: Int) { ALL(R.string.dl_filter_all), ACTIVE(R.string.dl_filter_active), PAUSED(R.string.dl_filter_paused), DONE(R.string.dl_filter_done), FAILED(R.string.dl_filter_failed) }
 
 @Composable
 fun DownloadsScreen(vm: MainViewModel, onAdd: () -> Unit) {
@@ -140,17 +143,17 @@ fun DownloadsScreen(vm: MainViewModel, onAdd: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Filter.values().forEach { f -> FilterChip(filter == f, { filter = f }, label = { Text(f.label) }) }
+                Filter.values().forEach { f -> FilterChip(filter == f, { filter = f }, label = { Text(stringResource(f.labelRes)) }) }
             }
             if (shown.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Belum ada unduhan di sini.\nTekan + untuk menambah.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.dl_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else LazyColumn(
                 state = rememberLazyListState(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) { items(shown, key = { it.d.id }) { DownloadCard(it, vm) } }
         }
         FloatingActionButton(onClick = onAdd, Modifier.align(Alignment.BottomEnd).padding(20.dp), containerColor = MaterialTheme.colorScheme.secondary) {
-            Icon(Icons.Rounded.Add, "Tambah unduhan")
+            Icon(Icons.Rounded.Add, stringResource(R.string.dl_add_download))
         }
     }
     ApkGuardDialog()

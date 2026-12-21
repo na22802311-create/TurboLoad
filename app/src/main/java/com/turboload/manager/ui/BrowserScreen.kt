@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -60,7 +61,7 @@ import java.io.ByteArrayInputStream
 private val MEDIA_EXT = setOf("mp4", "mkv", "webm", "mp3", "m4a", "aac", "ogg", "flac", "wav", "3gp")
 
 /** WebView yang hidup selama activity, agar halaman tidak hilang saat pindah tab. AdBlock hanya berlaku di WebView ini. */
-class BrowserHolder @SuppressLint("SetJavaScriptEnabled") constructor(ctx: Context, onDownload: (AddPrefill) -> Unit) {
+class BrowserHolder @SuppressLint("SetJavaScriptEnabled") constructor(private val ctx: Context, onDownload: (AddPrefill) -> Unit) {
     private val ab = (ctx.applicationContext as TurboLoadApp).container.adblock
     var url by mutableStateOf("")
     var usedClip by mutableStateOf("") // URL clipboard yang sudah dibuka; tidak ditawarkan lagi
@@ -77,12 +78,12 @@ class BrowserHolder @SuppressLint("SetJavaScriptEnabled") constructor(ctx: Conte
 
     private fun refuse() = WebResourceResponse("text/plain", "utf-8", 204, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
-    private fun warning(): WebResourceResponse = WebResourceResponse(
+    private fun warning(): WebResourceResponse = com.turboload.manager.i18n.Lang.ctx(ctx).let { lc -> WebResourceResponse(
         "text/html", "utf-8",
         ("<html><head><meta name='viewport' content='width=device-width'></head><body style='font-family:sans-serif;background:#0A1128;color:#E8ECFF;padding:24px'>" +
-            "<h2>Blocked by TurboLoad AdBlock</h2><p>This address is on a malicious-domain list.</p>" +
+            "<h2>${lc.getString(R.string.bmedia_blocked_title)}</h2><p>${lc.getString(R.string.bmedia_blocked_msg)}</p>" +
             "<p style='color:#A9B4DB;word-break:break-all'>${TextUtils.htmlEncode(host)}</p></body></html>").byteInputStream(),
-    )
+    ) }
 
     val webView = WebView(ctx).apply {
         settings.javaScriptEnabled = true
@@ -244,10 +245,10 @@ fun BrowserScreen(b: BrowserHolder, onOpenAdBlock: () -> Unit, onDownload: (AddP
 
     if (showMedia) ModalBottomSheet(onDismissRequest = { showMedia = false }) {
         Column(Modifier.padding(16.dp)) {
-            Text("Media terdeteksi di halaman ini", style = MaterialTheme.typography.titleMedium)
-            Text("Unduh hanya konten yang Anda berhak mengunduhnya dan yang diizinkan oleh sumbernya.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.bmedia_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.bmedia_notice), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
-            if (b.media.isEmpty()) Text("Belum ada. Putar video/audio di halaman agar terdeteksi.")
+            if (b.media.isEmpty()) Text(stringResource(R.string.bmedia_empty))
             LazyColumn {
                 items(b.media.toList()) { m ->
                     ListItem(
@@ -256,7 +257,7 @@ fun BrowserScreen(b: BrowserHolder, onOpenAdBlock: () -> Unit, onDownload: (AddP
                             IconButton({
                                 showMedia = false
                                 onDownload(AddPrefill(url = m, headers = "Referer: ${b.url}", cookie = CookieManager.getInstance().getCookie(m).orEmpty()))
-                            }) { Icon(Icons.Rounded.Download, "Unduh") }
+                            }) { Icon(Icons.Rounded.Download, stringResource(R.string.bmedia_download)) }
                         },
                     )
                 }
@@ -309,7 +310,7 @@ private fun UrlBar(b: BrowserHolder, focusRequester: FocusRequester, modifier: M
                     if (!s.isFocused && focused) tf = TextFieldValue(shortUrl(b.url))
                     focused = s.isFocused
                 },
-                singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
+                singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface, textDirection = TextDirection.Ltr), // URL selalu kiri-ke-kanan, juga di UI Arab/Urdu
                 cursorBrush = SolidColor(cs.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, keyboardType = KeyboardType.Uri),
                 keyboardActions = KeyboardActions(onGo = { submit() }),

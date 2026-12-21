@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.turboload.manager.MainActivity
 import com.turboload.manager.R
+import com.turboload.manager.i18n.Lang
 
 object UpdateNotificationManager {
     const val CHANNEL = "updates"
@@ -20,7 +21,7 @@ object UpdateNotificationManager {
 
     fun createChannel(ctx: Context) {
         ctx.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "App updates", NotificationManager.IMPORTANCE_DEFAULT))
+            .createNotificationChannel(NotificationChannel(CHANNEL, Lang.ctx(ctx).getString(R.string.upd_channel), NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     /** Hanya memberi tahu; tidak mengunduh atau memasang apa pun. */
@@ -32,10 +33,11 @@ object UpdateNotificationManager {
             ctx, 77, Intent(ctx, MainActivity::class.java).putExtra(EXTRA_OPEN_UPDATE, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val l = Lang.ctx(ctx)
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("TurboLoad update available")
-            .setContentText("Version ${info.tag.removePrefix("v")} is ready to download.")
+            .setContentTitle(l.getString(R.string.upd_notif_title))
+            .setContentText(l.getString(R.string.upd_notif_text, info.tag.removePrefix("v")))
             .setContentIntent(open).setAutoCancel(true).build()
         NotificationManagerCompat.from(ctx).notify(2001, n)
     }

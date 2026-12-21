@@ -2,7 +2,9 @@ package com.turboload.manager.update
 
 import android.content.Context
 import android.net.ConnectivityManager
+import androidx.annotation.StringRes
 import androidx.work.*
+import com.turboload.manager.R
 import com.turboload.manager.TurboLoadApp
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +21,9 @@ sealed interface UpdateState {
     data class Verifying(val info: UpdateInfo) : UpdateState
     data class Ready(val info: UpdateInfo, val file: File) : UpdateState
     data class NeedPermission(val info: UpdateInfo, val file: File) : UpdateState
-    data class Failed(val message: String, val info: UpdateInfo?) : UpdateState
+    data class Failed(@StringRes val res: Int, val args: List<Any>, val info: UpdateInfo?) : UpdateState {
+        fun text(ctx: Context): String = ctx.getString(res, *args.toTypedArray())
+    }
 }
 
 /** Alur update: cek -> (disetujui pengguna) unduh -> verifikasi -> Package Installer. */
@@ -45,14 +49,14 @@ class UpdateChecker(private val ctx: Context, val settings: UpdateSettings) {
             latest.value = info
             settings.lastCheck = System.currentTimeMillis()
             when {
-                parseSemver(info.tag) == null -> UpdateState.Failed("Latest release \"${info.tag}\" has no version number.", null)
+                parseSemver(info.tag) == null -> UpdateState.Failed(R.string.upd_err_no_version, listOf(info.tag), null)
                 !isNewer(info.tag, installed) -> UpdateState.UpToDate
-                info.apkUrl == null -> UpdateState.Failed("The latest release has no APK file.", info)
+                info.apkUrl == null -> UpdateState.Failed(R.string.upd_err_latest_no_apk, emptyList(), info)
                 else -> UpdateState.Available(info).also { if (showDialog) dialog.value = true }
             }
         } catch (e: CancellationException) { throw e }
-        catch (e: UpdateException) { UpdateState.Failed(e.message ?: "Update check failed.", null) }
-        catch (e: Exception) { UpdateState.Failed("Could not read release information.", null) }
+        catch (e: UpdateException) { UpdateState.Failed(e.res, e.args.toList(), null) }
+        catch (e: Exception) { UpdateState.Failed(R.string.upd_err_read_release, emptyList(), null) }
         state.value = s
         return s
     }
@@ -71,7 +75,7 @@ class UpdateChecker(private val ctx: Context, val settings: UpdateSettings) {
             try {
                 val cm = ctx.getSystemService(ConnectivityManager::class.java)
                 if (settings.state.value.wifiOnly && cm.isActiveNetworkMetered)
-                    throw UpdateException(UpdateError.WIFI_ONLY, "\"Download over Wi-Fi only\" is on. Connect to Wi-Fi or turn it off in Settings > Updates.")
+                    throw UpdateException(UpdateError.WIFI_ONLY, R.string.upd_err_wifi_only)
                 state.value = UpdateState.Downloading(info, 0, info.apkSize)
                 val sha = repo.checksum(info)
                 val f = downloader.download(info) { d, t -> state.value = UpdateState.Downloading(info, d, t) }
@@ -81,9 +85,9 @@ class UpdateChecker(private val ctx: Context, val settings: UpdateSettings) {
             } catch (e: CancellationException) {
                 downloader.clear(); state.value = UpdateState.Available(info); throw e
             } catch (e: UpdateException) {
-                downloader.clear(); state.value = UpdateState.Failed(e.message ?: "Update failed.", info)
+                downloader.clear(); state.value = UpdateState.Failed(e.res, e.args.toList(), info)
             } catch (e: Exception) {
-                downloader.clear(); state.value = UpdateState.Failed("Update failed: ${e.message ?: e.javaClass.simpleName}", info)
+                downloader.clear(); state.value = UpdateState.Failed(R.string.upd_err_failed, listOf(e.message ?: e.javaClass.simpleName), info)
             }
         }
     }
@@ -98,7 +102,7 @@ class UpdateChecker(private val ctx: Context, val settings: UpdateSettings) {
             return
         }
         state.value = UpdateState.Ready(info, file)
-        try { ApkInstaller.install(ctx, file) } catch (e: UpdateException) { state.value = UpdateState.Failed(e.message ?: "Install failed.", info) }
+        try { ApkInstaller.install(ctx, file) } catch (e: UpdateException) { state.value = UpdateState.Failed(e.res, e.args.toList(), info) }
     }
 
     fun schedule() {

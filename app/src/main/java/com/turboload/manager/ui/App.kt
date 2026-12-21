@@ -55,10 +55,11 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
         val supported = p.mime.isNotBlank() || looksLikeDownload(p.url)
         if ((!prefs.askBefore || prefs.alwaysUse) && supported) {
             val r = vm.addExternal(p, prefs.autoStart)
+            val lc = com.turboload.manager.i18n.Lang.ctx(ctx)
             toast(ctx, when (r) {
-                is AddResult.Added -> if (prefs.autoStart) "TurboLoad Download Started" else "Added to TurboLoad (paused)"
-                is AddResult.Duplicate -> "Already in TurboLoad"
-                is AddResult.Invalid -> r.reason
+                is AddResult.Added -> lc.getString(if (prefs.autoStart) R.string.ext_started else R.string.ext_added_paused)
+                is AddResult.Duplicate -> lc.getString(R.string.ext_duplicate)
+                is AddResult.Invalid -> lc.getString(r.reason)
             })
         } else confirm = p
         onPendingHandled()
@@ -69,6 +70,7 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
 
     UpdateDialog(vm.updates)
     if (page == "history") { UpdateHistoryScreen(vm.updates) { page = "" }; return }
+    if (page == "language") { LanguageScreen { page = "" }; return }
     if (page == "adblock") { AdBlockScreen(vm.adblock) { page = "" }; return }
 
     Scaffold(

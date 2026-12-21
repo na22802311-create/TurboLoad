@@ -9,6 +9,7 @@ import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
+import com.turboload.manager.R
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -60,6 +61,8 @@ class DownloadEngine(
     private val dao: DownloadDao,
     private val settings: AppSettings,
 ) {
+    private fun s(id: Int, vararg a: Any) = com.turboload.manager.i18n.Lang.ctx(ctx).getString(id, *a)
+
     // HTTP/1.1 dipaksa: HTTP/2 memultipleks semua "koneksi" ke satu TCP sehingga akselerasi tidak terasa.
     private val client = OkHttpClient.Builder()
         .protocols(listOf(Protocol.HTTP_1_1))
@@ -235,11 +238,11 @@ class DownloadEngine(
             try {
                 call.execute().use { resp ->
                     if (!resp.isSuccessful) throw HttpException(resp.code)
-                    if (ranges && resp.code != 206) throw IOException("Server mengabaikan permintaan Range")
+                    if (ranges && resp.code != 206) throw IOException(s(R.string.svc_err_range_ignored))
                     val tag = resp.header("ETag")
                     if (ranges && d.etag != null && tag != null && tag != d.etag)
-                        throw FatalException("Berkas di server berubah saat diunduh")
-                    val src = (resp.body ?: throw IOException("Respons kosong")).byteStream()
+                        throw FatalException(s(R.string.svc_err_changed))
+                    val src = (resp.body ?: throw IOException(s(R.string.svc_err_empty_body))).byteStream()
                     RandomAccessFile(part, "rw").use { raf ->
                         raf.seek(seg.pos.get())
                         val buf = ByteArray(64 * 1024)
@@ -259,7 +262,7 @@ class DownloadEngine(
                         }
                     }
                 }
-                if (seg.remaining() > 0) throw IOException("Koneksi terputus sebelum selesai")
+                if (seg.remaining() > 0) throw IOException(s(R.string.svc_err_conn_lost))
                 return
             } catch (e: CancellationException) {
                 throw e
@@ -278,15 +281,15 @@ class DownloadEngine(
     private suspend fun finish(d: DownloadEntity, part: File, segs: List<Seg>) {
         val done = segs.sumOf { it.done() }
         val total = if (d.totalBytes >= 0) d.totalBytes else done
-        if (done != total) throw IOException("Ukuran belum lengkap ($done dari $total byte)")
+        if (done != total) throw IOException(s(R.string.svc_err_size_incomplete, done, total))
         if (part.length() != total) {
             if (d.totalBytes < 0) RandomAccessFile(part, "rw").use { it.setLength(total) }
-            else throw IOException("Ukuran berkas tidak cocok")
+            else throw IOException(s(R.string.svc_err_size_mismatch))
         }
         if (d.sha256.isNotBlank() && !sha256(part).equals(d.sha256.trim(), ignoreCase = true)) {
             part.delete()
             dao.deleteSegments(d.id)
-            throw FatalException("Checksum SHA-256 tidak cocok; berkas dibuang")
+            throw FatalException(s(R.string.svc_err_checksum))
         }
         val path = Storage.finalize(ctx, part, d.fileName, d.mimeType, settings.state.value.saveTreeUri)
         val cur = dao.get(d.id) ?: return

@@ -13,6 +13,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.turboload.manager.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,17 +47,17 @@ fun FilesScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                query, { query = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text("Cari berkas") },
+                query, { query = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text(stringResource(R.string.files_search)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
             )
-            IconButton({ newFolder = true }) { Icon(Icons.Rounded.CreateNewFolder, "Buat folder") }
+            IconButton({ newFolder = true }) { Icon(Icons.Rounded.CreateNewFolder, stringResource(R.string.files_new_folder_cd)) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(cat == null, { cat = null }, label = { Text("Semua") })
-            Category.values().forEach { c -> FilterChip(cat == c, { cat = c }, label = { Text(c.label) }, leadingIcon = { Icon(categoryIcon(c), null, Modifier.size(18.dp)) }) }
+            FilterChip(cat == null, { cat = null }, label = { Text(stringResource(R.string.files_all)) })
+            Category.values().forEach { c -> FilterChip(cat == c, { cat = c }, label = { Text(stringResource(c.labelRes)) }, leadingIcon = { Icon(categoryIcon(c), null, Modifier.size(18.dp)) }) }
         }
         if (files.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Belum ada berkas.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.files_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
             items(files, key = { it.id }) { d ->
                 var menu by remember { mutableStateOf(false) }
@@ -65,19 +67,19 @@ fun FilesScreen(vm: MainViewModel) {
                     leadingContent = { Icon(categoryIcon(Category.parse(d.category)), null, tint = MaterialTheme.colorScheme.primary) },
                     headlineContent = { Text(d.fileName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     supportingContent = {
-                        Text(if (exists) formatBytes(Storage.size(ctx, path)) + " • " + Category.parse(d.category).label else "Berkas tidak ditemukan",
+                        Text(if (exists) stringResource(R.string.files_size_cat, formatBytes(Storage.size(ctx, path)), stringResource(Category.parse(d.category).labelRes)) else stringResource(R.string.files_missing),
                             color = if (exists) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
                     },
                     trailingContent = {
                         Box {
-                            IconButton({ menu = true }) { Icon(Icons.Rounded.MoreVert, "Menu") }
+                            IconButton({ menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.files_menu)) }
                             DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem({ Text("Buka") }, { menu = false; openWithGuard(ctx, d.category, path, d.mimeType) }, enabled = exists)
-                                DropdownMenuItem({ Text("Bagikan") }, { menu = false; shareFile(ctx, path, d.mimeType) }, enabled = exists)
-                                DropdownMenuItem({ Text("Ganti nama") }, { menu = false; renaming = d }, enabled = exists)
-                                if (Storage.canMove(path)) DropdownMenuItem({ Text("Pindahkan") }, { menu = false; moving = d }, enabled = exists)
-                                DropdownMenuItem({ Text("Info & lokasi") }, { menu = false; info = d })
-                                DropdownMenuItem({ Text("Hapus") }, { menu = false; deleting = d })
+                                DropdownMenuItem({ Text(stringResource(R.string.files_open)) }, { menu = false; openWithGuard(ctx, d.category, path, d.mimeType) }, enabled = exists)
+                                DropdownMenuItem({ Text(stringResource(R.string.files_share)) }, { menu = false; shareFile(ctx, path, d.mimeType) }, enabled = exists)
+                                DropdownMenuItem({ Text(stringResource(R.string.files_rename)) }, { menu = false; renaming = d }, enabled = exists)
+                                if (Storage.canMove(path)) DropdownMenuItem({ Text(stringResource(R.string.files_move)) }, { menu = false; moving = d }, enabled = exists)
+                                DropdownMenuItem({ Text(stringResource(R.string.files_info)) }, { menu = false; info = d })
+                                DropdownMenuItem({ Text(stringResource(R.string.files_delete)) }, { menu = false; deleting = d })
                             }
                         }
                     },
@@ -90,15 +92,15 @@ fun FilesScreen(vm: MainViewModel) {
     renaming?.let { d ->
         var n by remember { mutableStateOf(d.fileName) }
         AlertDialog(
-            onDismissRequest = { renaming = null }, title = { Text("Ganti nama") },
+            onDismissRequest = { renaming = null }, title = { Text(stringResource(R.string.files_rename)) },
             text = { OutlinedTextField(n, { n = it }, singleLine = true) },
             confirmButton = {
                 TextButton({
-                    scope.launch { if (!vm.rename(d, n)) toast(ctx, "Gagal mengganti nama (nama sudah dipakai?)") }
+                    scope.launch { if (!vm.rename(d, n)) toast(ctx, com.turboload.manager.i18n.Lang.ctx(ctx).getString(R.string.files_rename_failed)) }
                     renaming = null
-                }) { Text("Simpan") }
+                }) { Text(stringResource(R.string.files_save)) }
             },
-            dismissButton = { TextButton({ renaming = null }) { Text("Batal") } },
+            dismissButton = { TextButton({ renaming = null }) { Text(stringResource(R.string.files_cancel)) } },
         )
     }
 
@@ -106,18 +108,18 @@ fun FilesScreen(vm: MainViewModel) {
         val folders = remember { vm.folders() }
         val base = remember { Storage.baseDir(ctx) }
         AlertDialog(
-            onDismissRequest = { moving = null }, title = { Text("Pindahkan ke folder") },
+            onDismissRequest = { moving = null }, title = { Text(stringResource(R.string.files_move_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     folders.forEach { f: File ->
                         TextButton({
-                            scope.launch { if (!vm.move(d, f)) toast(ctx, "Gagal memindahkan berkas") }
+                            scope.launch { if (!vm.move(d, f)) toast(ctx, com.turboload.manager.i18n.Lang.ctx(ctx).getString(R.string.files_move_failed)) }
                             moving = null
                         }) { Text(if (f == base) "TurboLoad" else "TurboLoad/" + f.relativeTo(base).path) }
                     }
                 }
             },
-            confirmButton = {}, dismissButton = { TextButton({ moving = null }) { Text("Batal") } },
+            confirmButton = {}, dismissButton = { TextButton({ moving = null }) { Text(stringResource(R.string.files_cancel)) } },
         )
     }
 
@@ -125,33 +127,33 @@ fun FilesScreen(vm: MainViewModel) {
         AlertDialog(
             onDismissRequest = { info = null }, title = { Text(d.fileName) },
             text = {
-                Text("Ukuran: ${formatBytes(Storage.size(ctx, d.filePath!!))}\nKategori: ${Category.parse(d.category).label}\nSumber: ${d.url}\nLokasi: ${Storage.location(d.filePath!!)}")
+                Text(stringResource(R.string.files_info_body, formatBytes(Storage.size(ctx, d.filePath!!)), stringResource(Category.parse(d.category).labelRes), d.url, Storage.location(d.filePath!!)))
             },
-            confirmButton = { TextButton({ info = null }) { Text("Tutup") } },
+            confirmButton = { TextButton({ info = null }) { Text(stringResource(R.string.files_close)) } },
         )
     }
 
     deleting?.let { d ->
         AlertDialog(
-            onDismissRequest = { deleting = null }, title = { Text("Hapus berkas?") },
-            text = { Text("\"${d.fileName}\" akan dihapus dari penyimpanan dan dari daftar.") },
-            confirmButton = { TextButton({ vm.delete(d.id, true); deleting = null }) { Text("Hapus") } },
-            dismissButton = { TextButton({ deleting = null }) { Text("Batal") } },
+            onDismissRequest = { deleting = null }, title = { Text(stringResource(R.string.files_delete_title)) },
+            text = { Text(stringResource(R.string.files_delete_msg, d.fileName)) },
+            confirmButton = { TextButton({ vm.delete(d.id, true); deleting = null }) { Text(stringResource(R.string.files_delete)) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.files_cancel)) } },
         )
     }
 
     if (newFolder) {
         var n by remember { mutableStateOf("") }
         AlertDialog(
-            onDismissRequest = { newFolder = false }, title = { Text("Folder baru") },
-            text = { OutlinedTextField(n, { n = it }, singleLine = true, label = { Text("Nama folder") }) },
+            onDismissRequest = { newFolder = false }, title = { Text(stringResource(R.string.files_folder_new)) },
+            text = { OutlinedTextField(n, { n = it }, singleLine = true, label = { Text(stringResource(R.string.files_folder_name)) }) },
             confirmButton = {
                 TextButton({
-                    scope.launch { toast(ctx, if (n.isNotBlank() && vm.createFolder(n)) "Folder dibuat" else "Gagal membuat folder") }
+                    scope.launch { toast(ctx, if (n.isNotBlank() && vm.createFolder(n)) com.turboload.manager.i18n.Lang.ctx(ctx).getString(R.string.files_folder_created) else com.turboload.manager.i18n.Lang.ctx(ctx).getString(R.string.files_folder_failed)) }
                     newFolder = false
-                }) { Text("Buat") }
+                }) { Text(stringResource(R.string.files_create)) }
             },
-            dismissButton = { TextButton({ newFolder = false }) { Text("Batal") } },
+            dismissButton = { TextButton({ newFolder = false }) { Text(stringResource(R.string.files_cancel)) } },
         )
     }
 }

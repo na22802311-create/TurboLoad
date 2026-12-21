@@ -1,5 +1,7 @@
 package com.turboload.manager.update
 
+import androidx.annotation.StringRes
+
 /** Satu-satunya sumber update resmi. APK dari URL lain ditolak. */
 const val REPO_OWNER = "na22802311-create"
 const val REPO_NAME = "TurboLoad"
@@ -22,7 +24,8 @@ data class UpdateInfo(
 
 enum class UpdateError { OFFLINE, API, NOT_FOUND, NO_APK, NO_CHECKSUM, DOWNLOAD, CHECKSUM, SIGNATURE, INCOMPATIBLE, STORAGE, WIFI_ONLY }
 
-class UpdateException(val kind: UpdateError, message: String) : Exception(message)
+/** [res] + [args] di-resolve saat ditampilkan (UpdateState.Failed.text). */
+class UpdateException(val kind: UpdateError, @StringRes val res: Int, vararg val args: Any) : Exception(kind.name)
 
 fun parseSemver(s: String): List<Int>? =
     Regex("^v?(\\d+)\\.(\\d+)\\.(\\d+)").find(s.trim())?.groupValues?.drop(1)?.map { it.toInt() }

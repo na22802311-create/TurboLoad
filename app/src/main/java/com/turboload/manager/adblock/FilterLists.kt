@@ -2,9 +2,12 @@ package com.turboload.manager.adblock
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.turboload.manager.R
 import com.turboload.manager.TurboLoadApp
+import com.turboload.manager.i18n.Lang
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -40,6 +43,8 @@ class FilterLists(private val ctx: Context) {
     private val client = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
     val lists = MutableStateFlow(load())
     val updating = MutableStateFlow<Set<String>>(emptySet())
+
+    private fun str(@StringRes id: Int) = Lang.ctx(ctx).getString(id)
 
     fun file(id: String) = File(dir, "$id.txt")
 
@@ -108,7 +113,7 @@ class FilterLists(private val ctx: Context) {
             val head = tmp.bufferedReader().use { r -> val c = CharArray(4096); String(c, 0, maxOf(r.read(c), 0)) }
             if (size == 0L || head.contains("<html", true)) { tmp.delete(); return@withContext false }
             tmp.renameTo(file(id))
-            lists.update { l -> (l + ListMeta(id, name.ifBlank { "Imported list" }, null, Kind.AD, false, version = versionOf(head, null), updated = System.currentTimeMillis())).also(::persist) }
+            lists.update { l -> (l + ListMeta(id, name.ifBlank { str(R.string.adblock_imported_list) }, null, Kind.AD, false, version = versionOf(head, null), updated = System.currentTimeMillis())).also(::persist) }
             true
         } catch (e: Exception) { tmp.delete(); false }
     }
@@ -139,21 +144,21 @@ class FilterLists(private val ctx: Context) {
                             val n = inp.read(buf)
                             if (n < 0) break
                             size += n
-                            if (size > MAX_BYTES) throw IOException("List is too large")
+                            if (size > MAX_BYTES) throw IOException(str(R.string.adblock_err_too_large))
                             if (head.length < 4096) head.append(String(buf, 0, minOf(n, 4096)))
                             out.write(buf, 0, n)
                         }
                     }
                 }
                 if (size == 0L || head.contains("<html", true) || head.contains("<!doctype", true)) {
-                    tmp.delete(); patch(id) { it.copy(error = "Not a filter list") }; return@withContext false
+                    tmp.delete(); patch(id) { it.copy(error = str(R.string.adblock_err_not_list)) }; return@withContext false
                 }
                 tmp.renameTo(file(id))
                 patch(id) { it.copy(updated = System.currentTimeMillis(), error = null, etag = r.header("ETag").orEmpty(), version = versionOf(head.toString(), r.header("Last-Modified"))) }
                 true
             }
         } catch (e: IOException) {
-            patch(id) { it.copy(error = e.message?.take(80) ?: "Network error") }; false
+            patch(id) { it.copy(error = e.message?.take(80) ?: str(R.string.adblock_err_network)) }; false
         } finally {
             updating.update { it - id }
         }

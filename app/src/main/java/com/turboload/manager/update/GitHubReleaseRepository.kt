@@ -1,5 +1,6 @@
 package com.turboload.manager.update
 
+import com.turboload.manager.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -19,8 +20,8 @@ class GitHubReleaseRepository(private val client: OkHttpClient) {
 
     /** Hash SHA-256 yang dipublikasikan di release (berkas .sha256). */
     suspend fun checksum(info: UpdateInfo): String {
-        val url = info.sha256Url ?: throw UpdateException(UpdateError.NO_CHECKSUM, "This release has no published SHA-256 checksum, so it will not be installed.")
-        return parseChecksum(get(url)) ?: throw UpdateException(UpdateError.NO_CHECKSUM, "The published checksum file is not valid.")
+        val url = info.sha256Url ?: throw UpdateException(UpdateError.NO_CHECKSUM, R.string.upd_err_no_checksum)
+        return parseChecksum(get(url)) ?: throw UpdateException(UpdateError.NO_CHECKSUM, R.string.upd_err_bad_checksum)
     }
 
     private suspend fun get(url: String): String = withContext(Dispatchers.IO) {
@@ -28,14 +29,14 @@ class GitHubReleaseRepository(private val client: OkHttpClient) {
             val req = Request.Builder().url(url).header("Accept", "application/vnd.github+json, */*").header("User-Agent", "TurboLoad").build()
             client.newCall(req).execute().use { r ->
                 when {
-                    r.code == 404 -> throw UpdateException(UpdateError.NOT_FOUND, "No release found on GitHub.")
-                    r.code == 403 || r.code == 429 -> throw UpdateException(UpdateError.API, "GitHub rate limit reached. Try again later.")
-                    !r.isSuccessful -> throw UpdateException(UpdateError.API, "GitHub error (HTTP ${r.code}).")
+                    r.code == 404 -> throw UpdateException(UpdateError.NOT_FOUND, R.string.upd_err_not_found)
+                    r.code == 403 || r.code == 429 -> throw UpdateException(UpdateError.API, R.string.upd_err_rate_limit)
+                    !r.isSuccessful -> throw UpdateException(UpdateError.API, R.string.upd_err_http, r.code)
                 }
                 r.body!!.string()
             }
         } catch (e: IOException) {
-            throw UpdateException(UpdateError.OFFLINE, "No internet connection.")
+            throw UpdateException(UpdateError.OFFLINE, R.string.upd_err_offline)
         }
     }
 

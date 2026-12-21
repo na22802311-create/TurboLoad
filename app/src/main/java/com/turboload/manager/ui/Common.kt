@@ -1,5 +1,7 @@
 package com.turboload.manager.ui
 
+import com.turboload.manager.i18n.Lang
+import com.turboload.manager.R
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -52,15 +54,15 @@ fun openFile(ctx: Context, path: String, mime: String?) {
     val i = Intent(Intent.ACTION_VIEW)
         .setDataAndType(Storage.uriOf(ctx, path), mime ?: Storage.guessMime(path))
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    try { ctx.startActivity(Intent.createChooser(i, "Buka dengan")) }
-    catch (_: ActivityNotFoundException) { toast(ctx, "Tidak ada aplikasi untuk membuka berkas ini") }
+    try { ctx.startActivity(Intent.createChooser(i, Lang.ctx(ctx).getString(R.string.common_open_with))) }
+    catch (_: ActivityNotFoundException) { toast(ctx, Lang.ctx(ctx).getString(R.string.common_no_app)) }
 }
 
 fun shareFile(ctx: Context, path: String, mime: String?) {
     val i = Intent(Intent.ACTION_SEND).setType(mime ?: Storage.guessMime(path))
         .putExtra(Intent.EXTRA_STREAM, Storage.uriOf(ctx, path))
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    ctx.startActivity(Intent.createChooser(i, "Bagikan"))
+    ctx.startActivity(Intent.createChooser(i, Lang.ctx(ctx).getString(R.string.common_share)))
 }
 
 @Composable

@@ -5,6 +5,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.turboload.manager.R
 import com.turboload.manager.TurboLoadApp
 import com.turboload.manager.data.*
 import com.turboload.manager.domain.*
@@ -71,16 +72,17 @@ class MainViewModel(private val app: TurboLoadApp) : ViewModel() {
     fun update(f: (Prefs) -> Prefs) { c.settings.update(f); c.manager.pump() }
 
     fun networkInfo(): String {
+        val lc = com.turboload.manager.i18n.Lang.ctx(app)
         val cm = app.getSystemService(ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "Offline"
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return lc.getString(R.string.vm_offline)
         val t = when {
             caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Seluler"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> lc.getString(R.string.vm_cellular)
             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-            else -> "Jaringan"
+            else -> lc.getString(R.string.vm_network)
         }
         val mbps = caps.linkDownstreamBandwidthKbps / 1000
-        return if (mbps > 0) "$t • ±$mbps Mbps (perkiraan sistem)" else t
+        return if (mbps > 0) lc.getString(R.string.vm_speed_est, t, mbps) else t
     }
 
     // ---- Operasi berkas ----

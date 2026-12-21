@@ -2,7 +2,9 @@ package com.turboload.manager.adblock
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.work.*
+import com.turboload.manager.R
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -12,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-enum class Level { EASY, BALANCED, STRICT }
+enum class Level(@StringRes val labelRes: Int) { EASY(R.string.adblock_level_easy), BALANCED(R.string.adblock_level_balanced), STRICT(R.string.adblock_level_strict) }
 
 data class AbPrefs(
     val enabled: Boolean = true, val ads: Boolean = true, val trackers: Boolean = true, val popups: Boolean = true,

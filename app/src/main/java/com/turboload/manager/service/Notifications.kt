@@ -22,8 +22,9 @@ object Notifications {
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_PROGRESS, "Progres unduhan", NotificationManager.IMPORTANCE_LOW))
-        nm.createNotificationChannel(NotificationChannel(CH_DONE, "Unduhan selesai/gagal", NotificationManager.IMPORTANCE_DEFAULT))
+        val c = com.turboload.manager.i18n.Lang.ctx(ctx)
+        nm.createNotificationChannel(NotificationChannel(CH_PROGRESS, c.getString(R.string.svc_ch_progress), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CH_DONE, c.getString(R.string.svc_ch_done), NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     fun openApp(ctx: Context): PendingIntent = PendingIntent.getActivity(
@@ -36,10 +37,11 @@ object Notifications {
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         val ok = d.status == Status.COMPLETED
+        val c = com.turboload.manager.i18n.Lang.ctx(ctx)
         val n = NotificationCompat.Builder(ctx, CH_DONE)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (ok) "TurboLoad • Unduhan selesai" else "TurboLoad • Unduhan gagal")
-            .setContentText(if (ok) d.fileName else "${d.fileName}: ${d.error ?: "kesalahan"}")
+            .setContentTitle(c.getString(if (ok) R.string.svc_done_title else R.string.svc_failed_title))
+            .setContentText(if (ok) d.fileName else c.getString(R.string.svc_failed_text, d.fileName, d.error ?: c.getString(R.string.svc_error_generic)))
             .setContentIntent(openApp(ctx)).setAutoCancel(true).build()
         NotificationManagerCompat.from(ctx).notify(1000 + d.id.toInt(), n)
     }

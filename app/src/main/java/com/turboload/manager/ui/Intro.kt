@@ -1,5 +1,8 @@
 package com.turboload.manager.ui
 
+import androidx.annotation.StringRes
+import com.turboload.manager.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,21 +36,21 @@ fun SplashScreen(onDone: () -> Unit) {
         Box(Modifier.scale(s)) { TurboLogo(120.dp) }
         Spacer(Modifier.height(20.dp))
         Text("TurboLoad", style = MaterialTheme.typography.headlineMedium)
-        Text("Advanced Android Download Manager", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.intro_tagline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(28.dp))
         LinearProgressIndicator(Modifier.width(160.dp), color = MaterialTheme.colorScheme.secondary)
         Spacer(Modifier.height(20.dp))
-        Text("Download Faster. Download Smarter.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
+        Text(stringResource(R.string.intro_slogan), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
     }
 }
 
-private data class Page(val icon: ImageVector, val title: String, val body: String)
+private data class Page(val icon: ImageVector, @StringRes val title: Int, @StringRes val body: Int)
 
 private val pages = listOf(
-    Page(Icons.Rounded.Bolt, "Unduh secepat kilat", "Hingga 32 koneksi per berkas dengan segmentasi dinamis, selama server mendukung HTTP Range."),
-    Page(Icons.Rounded.PlayArrow, "Lanjutkan kapan saja", "Jeda, lanjutkan otomatis, dan pulih dari koneksi putus tanpa mengulang dari awal."),
-    Page(Icons.Rounded.Public, "Browser bawaan", "Tangkap tautan unduhan dan deteksi media langsung dari browser TurboLoad."),
-    Page(Icons.Rounded.Folder, "Rapi dan aman", "Kategori otomatis, verifikasi ukuran dan checksum, serta berkas tidak pernah rusak karena terputus."),
+    Page(Icons.Rounded.Bolt, R.string.intro_p1_title, R.string.intro_p1_body),
+    Page(Icons.Rounded.PlayArrow, R.string.intro_p2_title, R.string.intro_p2_body),
+    Page(Icons.Rounded.Public, R.string.intro_p3_title, R.string.intro_p3_body),
+    Page(Icons.Rounded.Folder, R.string.intro_p4_title, R.string.intro_p4_body),
 )
 
 @Composable
@@ -57,15 +60,15 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onFinish() }
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onFinish) { Text("Lewati") }
+            TextButton(onClick = onFinish) { Text(stringResource(R.string.intro_skip)) }
         }
         HorizontalPager(state, Modifier.weight(1f)) { i ->
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Icon(pages[i].icon, null, Modifier.size(96.dp), tint = MaterialTheme.colorScheme.secondary)
                 Spacer(Modifier.height(24.dp))
-                Text(pages[i].title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                Text(stringResource(pages[i].title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(12.dp))
-                Text(pages[i].body, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(pages[i].body), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 16.dp)) {
@@ -83,6 +86,6 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 else if (Build.VERSION.SDK_INT >= 33) notif.launch(Manifest.permission.POST_NOTIFICATIONS) else onFinish()
             },
             Modifier.fillMaxWidth(),
-        ) { Text(if (last) "Mulai" else "Lanjut") }
+        ) { Text(stringResource(if (last) R.string.intro_start else R.string.intro_next)) }
     }
 }

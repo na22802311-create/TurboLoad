@@ -7,6 +7,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.turboload.manager.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,10 +30,11 @@ fun ExternalDownloadDialog(pre: AddPrefill, vm: MainViewModel, onDismiss: () -> 
     fun go(start: Boolean) {
         scope.launch {
             if (always) vm.update { it.copy(alwaysUse = true) }
+            val lc = com.turboload.manager.i18n.Lang.ctx(ctx)
             val msg = when (val r = vm.addExternal(pre, start)) {
-                is AddResult.Added -> if (start) "TurboLoad Download Started" else "Added to TurboLoad (paused)"
-                is AddResult.Duplicate -> "Already in TurboLoad"
-                is AddResult.Invalid -> r.reason
+                is AddResult.Added -> lc.getString(if (start) R.string.ext_started else R.string.ext_added_paused)
+                is AddResult.Duplicate -> lc.getString(R.string.ext_duplicate)
+                is AddResult.Invalid -> lc.getString(r.reason)
             }
             toast(ctx, msg)
             onDismiss()
@@ -41,7 +44,7 @@ fun ExternalDownloadDialog(pre: AddPrefill, vm: MainViewModel, onDismiss: () -> 
     val i = info?.getOrNull()
     val mime = i?.mime ?: pre.mime.ifBlank { null }
     val name = i?.name ?: pre.fileName.ifBlank { com.turboload.manager.data.Names.fromUrl(pre.url) }
-    val where = if (prefs.saveTreeUri.isBlank()) "TurboLoad (app default folder)" else Uri.decode(prefs.saveTreeUri.substringAfterLast("/tree/"))
+    val where = if (prefs.saveTreeUri.isBlank()) stringResource(R.string.ext_default_folder) else Uri.decode(prefs.saveTreeUri.substringAfterLast("/tree/"))
 
     @Composable fun row(k: String, v: String, lines: Int = 1) = Column {
         Text(k, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
@@ -50,39 +53,39 @@ fun ExternalDownloadDialog(pre: AddPrefill, vm: MainViewModel, onDismiss: () -> 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Download with TurboLoad?") },
+        title = { Text(stringResource(R.string.ext_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                row("File name", name, 2)
+                row(stringResource(R.string.ext_file_name), name, 2)
                 when {
                     info == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(8.dp)); Text("Checking link…", style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.ext_checking), style = MaterialTheme.typography.bodySmall)
                     }
                     i == null -> Text(
-                        "Could not read file info (${info?.exceptionOrNull()?.message ?: "error"}). You can still try to download.",
+                        stringResource(R.string.ext_info_error, info?.exceptionOrNull()?.message ?: stringResource(R.string.ext_error_generic)),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
                     )
                     else -> {
-                        row("Size", if (i.size > 0) formatBytes(i.size) else "Unknown")
-                        row("Multi-connection / resume", if (i.ranges) "Supported" else "Not supported by server")
+                        row(stringResource(R.string.ext_size), if (i.size > 0) formatBytes(i.size) else stringResource(R.string.ext_unknown))
+                        row(stringResource(R.string.ext_multi), stringResource(if (i.ranges) R.string.ext_supported else R.string.ext_not_supported))
                     }
                 }
-                row("Format", listOfNotNull(Category.of(name, mime).label, mime).joinToString(" • "))
-                row("Source", pre.url, 3)
-                row("Save to", where)
+                row(stringResource(R.string.ext_format), listOfNotNull(stringResource(Category.of(name, mime).labelRes), mime).joinToString(" • "))
+                row(stringResource(R.string.ext_source), pre.url, 3)
+                row(stringResource(R.string.ext_save_to), where)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(always, { always = it })
-                    Text("Always use TurboLoad for supported downloads", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.ext_always), style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
         confirmButton = {
             Row {
-                TextButton({ go(false) }) { Text("Download Later") }
-                TextButton({ go(true) }) { Text("Download Now") }
+                TextButton({ go(false) }) { Text(stringResource(R.string.ext_later)) }
+                TextButton({ go(true) }) { Text(stringResource(R.string.ext_now)) }
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.ext_cancel)) } },
     )
 }

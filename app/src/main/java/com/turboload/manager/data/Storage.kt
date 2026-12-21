@@ -6,6 +6,7 @@ import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.turboload.manager.R
 import java.io.File
 import java.io.IOException
 
@@ -35,6 +36,8 @@ object Names {
 }
 
 object Storage {
+    private fun s(ctx: Context, id: Int) = com.turboload.manager.i18n.Lang.ctx(ctx).getString(id)
+
     private fun root(ctx: Context): File = ctx.getExternalFilesDir(null) ?: ctx.filesDir
     fun baseDir(ctx: Context): File = File(root(ctx), "TurboLoad").apply { mkdirs() }
     fun workDir(ctx: Context): File = File(root(ctx), ".parts").apply { mkdirs() }
@@ -58,12 +61,12 @@ object Storage {
         if (treeUri.isNotBlank()) {
             val tree = DocumentFile.fromTreeUri(ctx, Uri.parse(treeUri))
             if (tree == null || !tree.canWrite())
-                throw IOException("Folder penyimpanan tidak dapat diakses. Pilih ulang di Pengaturan.")
+                throw IOException(s(ctx, R.string.svc_err_folder))
             val unique = uniqueName(safe) { tree.findFile(it) != null }
             val doc = tree.createFile(guessMime(unique), unique)
-                ?: throw IOException("Gagal membuat berkas di folder pilihan")
+                ?: throw IOException(s(ctx, R.string.svc_err_create))
             val out = ctx.contentResolver.openOutputStream(doc.uri, "w")
-                ?: throw IOException("Gagal membuka berkas tujuan")
+                ?: throw IOException(s(ctx, R.string.svc_err_open))
             out.use { o -> part.inputStream().use { it.copyTo(o, 256 * 1024) } }
             part.delete()
             return doc.uri.toString()
@@ -83,7 +86,7 @@ object Storage {
     fun exists(ctx: Context, path: String) = if (isUri(path)) doc(ctx, path)?.exists() == true else File(path).exists()
     fun size(ctx: Context, path: String): Long = if (isUri(path)) doc(ctx, path)?.length() ?: -1 else File(path).length()
     fun displayName(ctx: Context, path: String): String =
-        if (isUri(path)) doc(ctx, path)?.name ?: "berkas" else File(path).name
+        if (isUri(path)) doc(ctx, path)?.name ?: s(ctx, R.string.svc_file_fallback) else File(path).name
 
     fun location(path: String): String =
         if (isUri(path)) Uri.decode(path.substringAfter("/document/", path)) else path

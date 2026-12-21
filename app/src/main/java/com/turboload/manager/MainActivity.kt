@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.turboload.manager.domain.looksLikeDownload
+import com.turboload.manager.i18n.WithLanguage
 import com.turboload.manager.ui.AddPrefill
 import com.turboload.manager.ui.MainViewModel
 import com.turboload.manager.ui.setBrowserIntegration
@@ -42,9 +43,11 @@ class MainActivity : ComponentActivity() {
         vm.updates.startupCheck()
         setContent {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
-            TurboLoadTheme(prefs.theme) {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    TurboLoadRoot(vm, queue.firstOrNull(), clipUrl, { queue = queue.drop(1) }, { clipUrl = null })
+            WithLanguage {
+                TurboLoadTheme(prefs.theme) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        TurboLoadRoot(vm, queue.firstOrNull(), clipUrl, { queue = queue.drop(1) }, { clipUrl = null })
+                    }
                 }
             }
         }

@@ -84,19 +84,20 @@ class DownloadService : Service() {
         val pct = if (total > 0) (done * 100 / total).toInt() else -1
         val speed = l?.speed ?: 0L
         val eta = if (speed > 0 && total > 0) (total - done) / speed else -1L
+        val c = com.turboload.manager.i18n.Lang.ctx(this)
         val text = when {
-            paused -> "Paused • ${pct.coerceAtLeast(0)}%"
-            d.status != Status.DOWNLOADING -> "Waiting…"
-            else -> listOfNotNull(if (pct >= 0) "$pct%" else null, formatSpeed(speed), if (eta >= 0) "ETA ${formatEta(eta)}" else null).joinToString(" • ")
+            paused -> c.getString(R.string.svc_paused_pct, pct.coerceAtLeast(0))
+            d.status != Status.DOWNLOADING -> c.getString(R.string.svc_waiting)
+            else -> listOfNotNull(if (pct >= 0) "$pct%" else null, formatSpeed(speed), if (eta >= 0) c.getString(R.string.svc_eta, formatEta(c, eta)) else null).joinToString(" • ")
         }
         return NotificationCompat.Builder(this, Notifications.CH_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setSubText(if (paused) "TurboLoad Download Paused" else "TurboLoad Download Started")
+            .setSubText(c.getString(if (paused) R.string.svc_sub_paused else R.string.svc_sub_started))
             .setContentTitle(d.fileName).setContentText(text)
             .setProgress(100, pct.coerceAtLeast(0), pct < 0 && !paused)
             .setOngoing(!paused).setOnlyAlertOnce(true).setContentIntent(Notifications.openApp(this))
-            .addAction(0, if (paused) "Resume" else "Pause", act(if (paused) ACTION_RESUME else ACTION_PAUSE, d.id))
-            .addAction(0, "Cancel", act(ACTION_CANCEL, d.id)).build()
+            .addAction(0, c.getString(if (paused) R.string.svc_resume else R.string.svc_pause), act(if (paused) ACTION_RESUME else ACTION_PAUSE, d.id))
+            .addAction(0, c.getString(R.string.svc_cancel), act(ACTION_CANCEL, d.id)).build()
     }
 
     private fun act(action: String, id: Long) = PendingIntent.getService(
@@ -110,13 +111,14 @@ class DownloadService : Service() {
             this, 1, Intent(this, DownloadService::class.java).setAction(ACTION_PAUSE_ALL),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val c = com.turboload.manager.i18n.Lang.ctx(this)
         return NotificationCompat.Builder(this, Notifications.CH_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("TurboLoad")
-            .setContentText(if (count == 0) "Menyiapkan unduhan…" else "$count unduhan • ${formatSpeed(speed)}")
+            .setContentText(if (count == 0) c.getString(R.string.svc_preparing) else c.getString(R.string.svc_count_speed, count, formatSpeed(speed)))
             .setProgress(100, pct.coerceAtLeast(0), pct < 0)
             .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(Notifications.openApp(this))
-            .addAction(0, "Jeda semua", pause).build()
+            .addAction(0, c.getString(R.string.svc_pause_all), pause).build()
     }
 
     // Android 15 membatasi layanan dataSync (~6 jam); hentikan dengan rapi saat batas tercapai.

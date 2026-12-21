@@ -10,8 +10,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.turboload.manager.R
 import com.turboload.manager.domain.formatBytes
 
 fun openRelease(ctx: android.content.Context, url: String) {
@@ -29,28 +31,28 @@ fun UpdateDialog(u: UpdateChecker) {
     when (val s = st) {
         is UpdateState.Available -> AlertDialog(
             onDismissRequest = close,
-            title = { Text("TurboLoad Update Available") },
+            title = { Text(stringResource(R.string.upd_title_available)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Current Version: v${u.installed}")
-                    Text("Latest Version: ${s.info.tag}")
-                    Text("File Size: ${formatBytes(s.info.apkSize)}")
-                    Text("Release Date: ${s.info.date}")
-                    Text("What's New", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
-                    Text(plainNotes(s.info.notes).ifBlank { "No release notes." }, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.upd_current_version, u.installed))
+                    Text(stringResource(R.string.upd_latest_version, s.info.tag))
+                    Text(stringResource(R.string.upd_file_size, formatBytes(s.info.apkSize)))
+                    Text(stringResource(R.string.upd_release_date, s.info.date))
+                    Text(stringResource(R.string.upd_whats_new), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+                    Text(plainNotes(s.info.notes).ifBlank { stringResource(R.string.upd_no_notes) }, style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = { TextButton({ u.download(s.info) }) { Text("Update Now") } },
+            confirmButton = { TextButton({ u.download(s.info) }) { Text(stringResource(R.string.upd_update_now)) } },
             dismissButton = {
                 Row {
-                    TextButton(close) { Text("Later") }
-                    TextButton({ openRelease(ctx, s.info.pageUrl) }) { Text("View Changelog") }
+                    TextButton(close) { Text(stringResource(R.string.upd_later)) }
+                    TextButton({ openRelease(ctx, s.info.pageUrl) }) { Text(stringResource(R.string.upd_view_changelog)) }
                 }
             },
         )
         is UpdateState.Downloading -> AlertDialog(
             onDismissRequest = {},
-            title = { Text("Downloading ${s.info.tag}") },
+            title = { Text(stringResource(R.string.upd_downloading, s.info.tag)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (s.total > 0) LinearProgressIndicator({ (s.done.toFloat() / s.total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
@@ -59,15 +61,15 @@ fun UpdateDialog(u: UpdateChecker) {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton({ u.cancel() }) { Text("Cancel") } },
+            dismissButton = { TextButton({ u.cancel() }) { Text(stringResource(R.string.upd_cancel)) } },
         )
         is UpdateState.Verifying -> AlertDialog(
             onDismissRequest = {},
-            title = { Text("Verifying update") },
+            title = { Text(stringResource(R.string.upd_verifying_title)) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(12.dp)); Text("Checking SHA-256, package and signature…")
+                    Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.upd_verifying_msg))
                 }
             },
             confirmButton = {},
@@ -76,25 +78,25 @@ fun UpdateDialog(u: UpdateChecker) {
             LaunchedEffect(s) { u.install(s.info, s.file) }
             AlertDialog(
                 onDismissRequest = close,
-                title = { Text("Ready to install") },
-                text = { Text("The update passed verification. Confirm the installation in the Android installer. Your downloads, settings and AdBlock configuration are kept.") },
-                confirmButton = { TextButton({ u.install(s.info, s.file) }) { Text("Install") } },
-                dismissButton = { TextButton(close) { Text("Close") } },
+                title = { Text(stringResource(R.string.upd_ready_title)) },
+                text = { Text(stringResource(R.string.upd_ready_msg)) },
+                confirmButton = { TextButton({ u.install(s.info, s.file) }) { Text(stringResource(R.string.upd_install)) } },
+                dismissButton = { TextButton(close) { Text(stringResource(R.string.upd_close)) } },
             )
         }
         is UpdateState.NeedPermission -> AlertDialog(
             onDismissRequest = close,
-            title = { Text("Allow installing updates") },
-            text = { Text("Android needs your permission for TurboLoad to install the verified update. Turn on \"Allow from this source\", go back, then tap Continue.") },
-            confirmButton = { TextButton({ u.install(s.info, s.file) }) { Text("Continue") } },
-            dismissButton = { TextButton(close) { Text("Later") } },
+            title = { Text(stringResource(R.string.upd_perm_title)) },
+            text = { Text(stringResource(R.string.upd_perm_msg)) },
+            confirmButton = { TextButton({ u.install(s.info, s.file) }) { Text(stringResource(R.string.upd_continue)) } },
+            dismissButton = { TextButton(close) { Text(stringResource(R.string.upd_later)) } },
         )
         is UpdateState.Failed -> AlertDialog(
             onDismissRequest = close,
-            title = { Text("Update failed") },
-            text = { Text(s.message) },
-            confirmButton = { if (s.info != null) TextButton({ u.download(s.info) }) { Text("Retry") } else TextButton(close) { Text("Close") } },
-            dismissButton = { if (s.info != null) TextButton(close) { Text("Close") } },
+            title = { Text(stringResource(R.string.upd_failed_title)) },
+            text = { Text(s.text(ctx)) },
+            confirmButton = { if (s.info != null) TextButton({ u.download(s.info) }) { Text(stringResource(R.string.upd_retry)) } else TextButton(close) { Text(stringResource(R.string.upd_close)) } },
+            dismissButton = { if (s.info != null) TextButton(close) { Text(stringResource(R.string.upd_close)) } },
         )
         else -> {}
     }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import com.turboload.manager.R
 import androidx.core.content.pm.PackageInfoCompat
 import java.io.File
 import java.security.MessageDigest
@@ -27,25 +28,21 @@ object ApkVerifier {
     @Throws(UpdateException::class)
     fun verify(ctx: Context, file: File, expectedSha: String, expectedSize: Long) {
         if (expectedSize > 0 && file.length() != expectedSize)
-            throw UpdateException(UpdateError.DOWNLOAD, "Downloaded file size does not match the release (${file.length()} vs $expectedSize bytes).")
+            throw UpdateException(UpdateError.DOWNLOAD, R.string.upd_err_size, file.length(), expectedSize)
         if (!sha256(file).equals(expectedSha, true))
-            throw UpdateException(UpdateError.CHECKSUM, "Checksum mismatch. The file was not installed.")
+            throw UpdateException(UpdateError.CHECKSUM, R.string.upd_err_mismatch)
         val pm = ctx.packageManager
         val apk = pm.getPackageArchiveInfo(file.path, flags)
-            ?: throw UpdateException(UpdateError.INCOMPATIBLE, "The downloaded file is not a valid APK.")
+            ?: throw UpdateException(UpdateError.INCOMPATIBLE, R.string.upd_err_invalid_apk)
         if (apk.packageName != ctx.packageName)
-            throw UpdateException(UpdateError.INCOMPATIBLE, "The APK belongs to a different app (${apk.packageName}).")
+            throw UpdateException(UpdateError.INCOMPATIBLE, R.string.upd_err_other_app, apk.packageName)
         val installed = pm.getPackageInfo(ctx.packageName, flags)
         if (PackageInfoCompat.getLongVersionCode(apk) <= PackageInfoCompat.getLongVersionCode(installed))
-            throw UpdateException(UpdateError.INCOMPATIBLE, "The APK is not newer than the installed version.")
+            throw UpdateException(UpdateError.INCOMPATIBLE, R.string.upd_err_not_newer)
         if (Build.VERSION.SDK_INT >= 24 && (apk.applicationInfo?.minSdkVersion ?: 0) > Build.VERSION.SDK_INT)
-            throw UpdateException(UpdateError.INCOMPATIBLE, "This update needs a newer Android version.")
+            throw UpdateException(UpdateError.INCOMPATIBLE, R.string.upd_err_needs_newer_android)
         val a = signers(apk)
         if (a.isEmpty() || a != signers(installed))
-            throw UpdateException(
-                UpdateError.SIGNATURE,
-                "Signature mismatch: the update is signed with a different key than the installed app, so Android would refuse it. " +
-                    "If you installed a development build, uninstall it once and install the official release; later updates will then work.",
-            )
+            throw UpdateException(UpdateError.SIGNATURE, R.string.upd_err_signature)
     }
 }

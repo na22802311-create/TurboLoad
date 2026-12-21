@@ -1,14 +1,16 @@
 package com.turboload.manager.domain
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.turboload.manager.R
 import com.turboload.manager.data.*
 import com.turboload.manager.service.scheduleAt
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.Locale
 
-enum class Category(val label: String) {
-    VIDEO("Video"), AUDIO("Audio"), DOCUMENT("Dokumen"), APK("APK"),
-    IMAGE("Gambar"), ARCHIVE("Arsip"), OTHER("Lainnya");
+enum class Category(@StringRes val labelRes: Int) {
+    VIDEO(R.string.cat_video), AUDIO(R.string.cat_audio), DOCUMENT(R.string.cat_document), APK(R.string.cat_apk),
+    IMAGE(R.string.cat_image), ARCHIVE(R.string.cat_archive), OTHER(R.string.cat_other);
 
     companion object {
         private val video = setOf("mp4", "mkv", "avi", "mov", "webm", "3gp", "flv", "wmv", "m4v", "ts")
@@ -37,14 +39,14 @@ enum class Category(val label: String) {
 /** Heuristik murah: ekstensi di URL dikenali sebagai berkas (video, arsip, dokumen, APK, ...). */
 fun looksLikeDownload(url: String) = Category.of(Names.fromUrl(url), null) != Category.OTHER
 
-fun statusLabel(s: Status) = when (s) {
-    Status.QUEUED -> "Antre"
-    Status.DOWNLOADING -> "Mengunduh"
-    Status.PAUSED -> "Dijeda"
-    Status.COMPLETED -> "Selesai"
-    Status.FAILED -> "Gagal"
-    Status.CANCELED -> "Dibatalkan"
-    Status.WAITING_NETWORK -> "Menunggu jaringan"
+@StringRes fun statusRes(s: Status) = when (s) {
+    Status.QUEUED -> R.string.status_queued
+    Status.DOWNLOADING -> R.string.status_downloading
+    Status.PAUSED -> R.string.status_paused
+    Status.COMPLETED -> R.string.status_completed
+    Status.FAILED -> R.string.status_failed
+    Status.CANCELED -> R.string.status_canceled
+    Status.WAITING_NETWORK -> R.string.status_waiting_network
 }
 
 fun formatBytes(b: Long): String {
@@ -59,11 +61,11 @@ fun formatBytes(b: Long): String {
 
 fun formatSpeed(bps: Long) = formatBytes(bps) + "/s"
 
-fun formatEta(seconds: Long): String = when {
+fun formatEta(ctx: Context, seconds: Long): String = when {
     seconds < 0 -> "—"
-    seconds < 60 -> "${seconds}d"
-    seconds < 3600 -> "${seconds / 60}m ${seconds % 60}d"
-    else -> "${seconds / 3600}j ${(seconds % 3600) / 60}m"
+    seconds < 60 -> ctx.getString(R.string.eta_s, seconds)
+    seconds < 3600 -> ctx.getString(R.string.eta_ms, seconds / 60, seconds % 60)
+    else -> ctx.getString(R.string.eta_hm, seconds / 3600, (seconds % 3600) / 60)
 }
 
 data class AddRequest(
@@ -83,7 +85,7 @@ data class AddRequest(
 sealed interface AddResult {
     data class Added(val id: Long) : AddResult
     data class Duplicate(val existing: DownloadEntity) : AddResult
-    data class Invalid(val reason: String) : AddResult
+    data class Invalid(@StringRes val reason: Int) : AddResult
 }
 
 class AddDownloadUseCase(
@@ -96,8 +98,7 @@ class AddDownloadUseCase(
         val raw = r.url.trim()
         val http = raw.toHttpUrlOrNull()
             ?: return AddResult.Invalid(
-                if (raw.startsWith("ftp://", true)) "Protokol FTP belum didukung di versi 1.0.0"
-                else "URL tidak valid. Gunakan alamat http:// atau https://"
+                if (raw.startsWith("ftp://", true)) R.string.err_ftp_unsupported else R.string.err_invalid_url
             )
         if (!allowDuplicate) dao.findByUrl(http.toString())?.let { return AddResult.Duplicate(it) }
         val name = Names.sanitize(r.fileName.ifBlank { Names.fromUrl(http.toString()) })

@@ -12,6 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.turboload.manager.R
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -55,7 +57,7 @@ fun AddDownloadDialog(pre: AddPrefill, vm: MainViewModel, onDismiss: () -> Unit)
     var sha by remember { mutableStateOf("") }
     var schedule by remember { mutableLongStateOf(0L) }
     var showTime by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
     var dup by remember { mutableStateOf<DownloadEntity?>(null) }
 
     fun submit(allowDup: Boolean) {
@@ -65,7 +67,7 @@ fun AddDownloadDialog(pre: AddPrefill, vm: MainViewModel, onDismiss: () -> Unit)
             )
             when (val res = vm.add(r, allowDup)) {
                 is AddResult.Added -> {
-                    toast(ctx, if (schedule > 0) "Dijadwalkan" else "Unduhan ditambahkan")
+                    toast(ctx, com.turboload.manager.i18n.Lang.ctx(ctx).getString(if (schedule > 0) R.string.add_scheduled else R.string.add_added))
                     onDismiss()
                 }
                 is AddResult.Duplicate -> dup = res.existing
@@ -76,55 +78,55 @@ fun AddDownloadDialog(pre: AddPrefill, vm: MainViewModel, onDismiss: () -> Unit)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Unduhan baru") },
+        title = { Text(stringResource(R.string.add_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    url, { url = it; error = null }, label = { Text("URL (http/https)") },
-                    isError = error != null, supportingText = error?.let { { Text(it) } },
+                    url, { url = it; error = null }, label = { Text(stringResource(R.string.add_url_label)) },
+                    isError = error != null, supportingText = error?.let { { Text(stringResource(it)) } },
                     trailingIcon = {
                         IconButton(onClick = {
                             val cm = ctx.getSystemService(ClipboardManager::class.java)
                             cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()?.let { url = it }
-                        }) { Icon(Icons.Rounded.ContentPaste, "Tempel dari clipboard") }
+                        }) { Icon(Icons.Rounded.ContentPaste, stringResource(R.string.add_paste_cd)) }
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(name, { name = it }, label = { Text("Nama berkas (opsional)") }, modifier = Modifier.fillMaxWidth())
-                Text("Koneksi: ${conns.toInt()} (dipakai jika server mendukung Range)", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.add_name_label)) }, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.add_conns, conns.toInt()), style = MaterialTheme.typography.bodySmall)
                 Slider(conns, { conns = it }, valueRange = 1f..32f, steps = 30)
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     OutlinedButton(onClick = { showTime = true }) {
                         Icon(Icons.Rounded.Schedule, null); Spacer(Modifier.width(6.dp))
-                        Text(if (schedule > 0) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(schedule)) else "Jadwalkan")
+                        Text(if (schedule > 0) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(schedule)) else stringResource(R.string.add_schedule))
                     }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { advanced = !advanced }) { Text(if (advanced) "Sembunyikan lanjutan" else "Lanjutan") }
+                    TextButton(onClick = { advanced = !advanced }) { Text(stringResource(if (advanced) R.string.add_hide_adv else R.string.add_advanced)) }
                 }
                 if (advanced) {
-                    OutlinedTextField(headers, { headers = it }, label = { Text("Header HTTP (Nama: nilai per baris)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(cookie, { cookie = it }, label = { Text("Cookie") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(ua, { ua = it }, label = { Text("User-Agent (kosong = bawaan)") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(user, { user = it }, label = { Text("Username HTTP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(headers, { headers = it }, label = { Text(stringResource(R.string.add_headers)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(cookie, { cookie = it }, label = { Text(stringResource(R.string.add_cookie)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(ua, { ua = it }, label = { Text(stringResource(R.string.add_ua)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(user, { user = it }, label = { Text(stringResource(R.string.add_user)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(
-                        pass, { pass = it }, label = { Text("Password HTTP") }, singleLine = true,
+                        pass, { pass = it }, label = { Text(stringResource(R.string.add_pass)) }, singleLine = true,
                         visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedTextField(sha, { sha = it }, label = { Text("SHA-256 (opsional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(sha, { sha = it }, label = { Text(stringResource(R.string.add_sha)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { submit(false) }) { Text(if (schedule > 0) "Jadwalkan" else "Unduh") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } },
+        confirmButton = { TextButton(onClick = { submit(false) }) { Text(stringResource(if (schedule > 0) R.string.add_schedule else R.string.add_download)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.add_cancel)) } },
     )
 
     dup?.let { d ->
         AlertDialog(
             onDismissRequest = { dup = null },
-            title = { Text("URL sudah ada") },
-            text = { Text("\"${d.fileName}\" sudah ada di daftar. Tambahkan lagi?") },
-            confirmButton = { TextButton(onClick = { dup = null; submit(true) }) { Text("Tambahkan") } },
-            dismissButton = { TextButton(onClick = { dup = null }) { Text("Batal") } },
+            title = { Text(stringResource(R.string.add_dup_title)) },
+            text = { Text(stringResource(R.string.add_dup_msg, d.fileName)) },
+            confirmButton = { TextButton(onClick = { dup = null; submit(true) }) { Text(stringResource(R.string.add_add)) } },
+            dismissButton = { TextButton(onClick = { dup = null }) { Text(stringResource(R.string.add_cancel)) } },
         )
     }
 
@@ -133,8 +135,8 @@ fun AddDownloadDialog(pre: AddPrefill, vm: MainViewModel, onDismiss: () -> Unit)
         AlertDialog(
             onDismissRequest = { showTime = false },
             text = { TimePicker(state = st) },
-            confirmButton = { TextButton(onClick = { schedule = nextOccurrence(st.hour, st.minute); showTime = false }) { Text("Atur") } },
-            dismissButton = { TextButton(onClick = { schedule = 0; showTime = false }) { Text("Tanpa jadwal") } },
+            confirmButton = { TextButton(onClick = { schedule = nextOccurrence(st.hour, st.minute); showTime = false }) { Text(stringResource(R.string.add_set)) } },
+            dismissButton = { TextButton(onClick = { schedule = 0; showTime = false }) { Text(stringResource(R.string.add_no_schedule)) } },
         )
     }
 }

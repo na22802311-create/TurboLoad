@@ -28,6 +28,7 @@ class TurboLoadApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.turboload.manager.i18n.Lang.init(this)
         Notifications.createChannels(this)
         UpdateNotificationManager.createChannel(this)
         container = AppContainer(this)

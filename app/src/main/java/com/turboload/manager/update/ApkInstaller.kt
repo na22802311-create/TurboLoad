@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import com.turboload.manager.R
 import androidx.core.content.FileProvider
 import java.io.File
 
@@ -22,7 +23,7 @@ object ApkInstaller {
         val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         try { ctx.startActivity(i) } catch (e: ActivityNotFoundException) {
-            throw UpdateException(UpdateError.INCOMPATIBLE, "No package installer is available on this device.")
+            throw UpdateException(UpdateError.INCOMPATIBLE, R.string.upd_err_no_installer)
         }
     }
 }

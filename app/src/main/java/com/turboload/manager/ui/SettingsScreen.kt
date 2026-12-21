@@ -1,5 +1,10 @@
 package com.turboload.manager.ui
 
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.Icons
+import com.turboload.manager.i18n.Lang
+import com.turboload.manager.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -39,8 +44,8 @@ fun SettingsScreen(vm: MainViewModel, onOpen: (String) -> Unit) {
     fun updateSettings(f: (UpdatePrefs) -> UpdatePrefs) { vm.updates.settings.update(f); vm.updates.schedule() }
     fun checkNow() = scope.launch {
         when (val s = vm.updates.check(showDialog = true)) {
-            is UpdateState.UpToDate -> toast(ctx, "TurboLoad is up to date.")
-            is UpdateState.Failed -> toast(ctx, s.message)
+            is UpdateState.UpToDate -> toast(ctx, Lang.ctx(ctx).getString(R.string.set_up_to_date))
+            is UpdateState.Failed -> toast(ctx, s.text(ctx))
             else -> {}
         }
     }
@@ -55,129 +60,136 @@ fun SettingsScreen(vm: MainViewModel, onOpen: (String) -> Unit) {
         }
     }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
-        if (uri != null) scope.launch { toast(ctx, if (vm.export(uri)) "Ekspor berhasil" else "Ekspor gagal") }
+        if (uri != null) scope.launch { toast(ctx, Lang.ctx(ctx).getString(if (vm.export(uri)) R.string.set_export_ok else R.string.set_export_fail)) }
     }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) scope.launch {
             val n = vm.import(uri)
-            toast(ctx, if (n >= 0) "Impor berhasil: $n unduhan ditambahkan (dijeda)" else "Berkas bukan cadangan TurboLoad yang valid")
+            toast(ctx, if (n >= 0) Lang.ctx(ctx).getString(R.string.set_import_ok, n) else Lang.ctx(ctx).getString(R.string.set_import_invalid))
         }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SectionCard("Mesin unduh") {
-            Text("Unduhan bersamaan maksimum: ${p.maxSimultaneous}")
+        SectionCard(stringResource(R.string.lang_general)) {
+            val tag by Lang.tag.collectAsStateWithLifecycle()
+            OutlinedButton({ onOpen("language") }, Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.lang_current), style = MaterialTheme.typography.labelSmall)
+                    Text(Lang.current(tag)?.native ?: stringResource(R.string.lang_follow_system))
+                }
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
+            }
+        }
+        SectionCard(stringResource(R.string.set_sec_engine)) {
+            Text(stringResource(R.string.set_max_simultaneous, p.maxSimultaneous))
             Slider(p.maxSimultaneous.toFloat(), { v -> vm.update { it.copy(maxSimultaneous = v.toInt()) } }, valueRange = 1f..10f, steps = 8)
-            Text("Koneksi per unduhan: ${p.maxConnections}")
+            Text(stringResource(R.string.set_connections, p.maxConnections))
             Slider(p.maxConnections.toFloat(), { v -> vm.update { it.copy(maxConnections = v.toInt()) } }, valueRange = 1f..32f, steps = 30)
             OutlinedTextField(
                 speedText, { t -> speedText = t.filter(Char::isDigit); vm.update { it.copy(speedLimitKbps = speedText.toIntOrNull() ?: 0) } },
-                label = { Text("Batas kecepatan (KB/s, 0 = tanpa batas)") }, singleLine = true,
+                label = { Text(stringResource(R.string.set_speed_limit)) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
             )
-            SwitchRow("Coba ulang otomatis", p.autoRetry) { v -> vm.update { it.copy(autoRetry = v) } }
-            SwitchRow("Lanjutkan otomatis saat aplikasi dibuka", p.autoResume) { v -> vm.update { it.copy(autoResume = v) } }
+            SwitchRow(stringResource(R.string.set_auto_retry), p.autoRetry) { v -> vm.update { it.copy(autoRetry = v) } }
+            SwitchRow(stringResource(R.string.set_auto_resume), p.autoResume) { v -> vm.update { it.copy(autoResume = v) } }
         }
-        SectionCard("Jaringan") {
-            Text("Mode jaringan")
+        SectionCard(stringResource(R.string.set_sec_network)) {
+            Text(stringResource(R.string.set_network_mode))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!p.wifiOnly, { vm.update { it.copy(wifiOnly = false) } }, label = { Text("Wi-Fi + data seluler") })
-                FilterChip(p.wifiOnly, { vm.update { it.copy(wifiOnly = true) } }, label = { Text("Hanya Wi-Fi") })
+                FilterChip(!p.wifiOnly, { vm.update { it.copy(wifiOnly = false) } }, label = { Text(stringResource(R.string.set_net_wifi_cell)) })
+                FilterChip(p.wifiOnly, { vm.update { it.copy(wifiOnly = true) } }, label = { Text(stringResource(R.string.set_net_wifi_only)) })
             }
             OutlinedTextField(
                 uaText, { uaText = it; vm.update { s -> s.copy(userAgent = it) } },
                 label = { Text("User-Agent") }, modifier = Modifier.fillMaxWidth(),
             )
         }
-        SectionCard("Browser Integration") {
-            SwitchRow("Enable External Browser Integration", p.extEnabled) { v -> vm.update { it.copy(extEnabled = v) }; setBrowserIntegration(ctx, v) }
-            SwitchRow("Always Open Supported Downloads in TurboLoad", p.alwaysUse) { v -> vm.update { it.copy(alwaysUse = v) } }
-            SwitchRow("Ask Before Downloading", p.askBefore) { v -> vm.update { it.copy(askBefore = v) } }
-            SwitchRow("Automatically Start Download", p.autoStart) { v -> vm.update { it.copy(autoStart = v) } }
-            SwitchRow("Detect Download Links", p.detectLinks) { v -> vm.update { it.copy(detectLinks = v) } }
-            SwitchRow("Enable Clipboard Detection", p.clipboardWatch) { v -> vm.update { it.copy(clipboardWatch = v) } }
+        SectionCard(stringResource(R.string.set_sec_browser_integration)) {
+            SwitchRow(stringResource(R.string.set_ext_enable), p.extEnabled) { v -> vm.update { it.copy(extEnabled = v) }; setBrowserIntegration(ctx, v) }
+            SwitchRow(stringResource(R.string.set_always_use), p.alwaysUse) { v -> vm.update { it.copy(alwaysUse = v) } }
+            SwitchRow(stringResource(R.string.set_ask_before), p.askBefore) { v -> vm.update { it.copy(askBefore = v) } }
+            SwitchRow(stringResource(R.string.set_auto_start), p.autoStart) { v -> vm.update { it.copy(autoStart = v) } }
+            SwitchRow(stringResource(R.string.set_detect_links), p.detectLinks) { v -> vm.update { it.copy(detectLinks = v) } }
+            SwitchRow(stringResource(R.string.set_clipboard), p.clipboardWatch) { v -> vm.update { it.copy(clipboardWatch = v) } }
             Text(
-                "Detect Download Links: clipboard only suggests links that look like files (zip, mp4, pdf, apk…). " +
-                    "Always Open / Ask Before apply to links sent by other apps that are clearly files; shared plain text is always asked.",
+                stringResource(R.string.set_browser_note1),
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                "How it works: Android decides which app opens a link. When a browser offers \"Open with\", pick TurboLoad (tap Always to make it the default for file links). " +
-                    "Chrome, Brave, Opera, Firefox, Edge and Samsung Internet start their own built-in download when you tap a file link, and Android gives other apps no way to intercept that. " +
-                    "For those browsers: long-press the link > Share > TurboLoad, select the link text > TurboLoad, or copy the link.",
+                stringResource(R.string.set_browser_note2),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        SectionCard("Browser") {
+        SectionCard(stringResource(R.string.set_sec_browser)) {
             val ab = vm.adblock
             val abp by ab.prefs.collectAsStateWithLifecycle()
             val abs by ab.stats.collectAsStateWithLifecycle()
-            Text("AdBlock: ${if (abp.enabled) "ON" else "OFF"}  •  ${abs.requests} requests blocked", style = MaterialTheme.typography.bodySmall)
-            Text("Works only inside TurboLoad's built-in browser. It never affects Chrome, Brave, Opera, Firefox, Edge or other apps.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(if (abp.enabled) R.string.set_adblock_on else R.string.set_adblock_off, abs.requests), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.set_adblock_note), style = MaterialTheme.typography.bodySmall)
             Button({ onOpen("adblock") }) { Text("AdBlock") }
         }
-        SectionCard("Penyimpanan") {
+        SectionCard(stringResource(R.string.set_sec_storage)) {
             Text(
-                if (p.saveTreeUri.isBlank()) "Folder: Android/data/com.turboload.manager/files/TurboLoad (bawaan)"
-                else "Folder: " + Uri.decode(p.saveTreeUri.substringAfterLast("/tree/")),
+                if (p.saveTreeUri.isBlank()) stringResource(R.string.set_folder_default)
+                else stringResource(R.string.set_folder_custom, Uri.decode(p.saveTreeUri.substringAfterLast("/tree/"))),
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ pickFolder.launch(null) }) { Text("Pilih folder") }
-                if (p.saveTreeUri.isNotBlank()) OutlinedButton({ vm.update { it.copy(saveTreeUri = "") } }) { Text("Pakai bawaan") }
+                Button({ pickFolder.launch(null) }) { Text(stringResource(R.string.set_pick_folder)) }
+                if (p.saveTreeUri.isNotBlank()) OutlinedButton({ vm.update { it.copy(saveTreeUri = "") } }) { Text(stringResource(R.string.set_use_default)) }
             }
-            Text("Folder bawaan hanya terlihat oleh TurboLoad. Pilih folder (mis. Download/TurboLoad) agar berkas muncul di aplikasi File lain.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.set_folder_note), style = MaterialTheme.typography.bodySmall)
         }
-        SectionCard("Tampilan") {
+        SectionCard(stringResource(R.string.set_sec_appearance)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("DARK" to "Gelap", "LIGHT" to "Terang", "SYSTEM" to "Ikuti sistem").forEach { (k, l) ->
-                    FilterChip(p.theme == k, { vm.update { it.copy(theme = k) } }, label = { Text(l) })
+                listOf("DARK" to R.string.set_theme_dark, "LIGHT" to R.string.set_theme_light, "SYSTEM" to R.string.set_theme_system).forEach { (k, l) ->
+                    FilterChip(p.theme == k, { vm.update { it.copy(theme = k) } }, label = { Text(stringResource(l)) })
                 }
             }
         }
-        SectionCard("Optimasi baterai") {
-            Text("Agar unduhan tidak dihentikan sistem saat layar mati, izinkan TurboLoad berjalan tanpa pembatasan baterai.", style = MaterialTheme.typography.bodySmall)
-            OutlinedButton({ ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) { Text("Buka pengaturan baterai") }
+        SectionCard(stringResource(R.string.set_sec_battery)) {
+            Text(stringResource(R.string.set_battery_note), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton({ ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) { Text(stringResource(R.string.set_battery_open)) }
         }
-        SectionCard("Cadangan") {
-            Text("Mengekspor daftar unduhan dan konfigurasi ke berkas JSON. Password dan cookie tidak ikut diekspor.", style = MaterialTheme.typography.bodySmall)
+        SectionCard(stringResource(R.string.set_sec_backup)) {
+            Text(stringResource(R.string.set_backup_note), style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ exporter.launch("turboload-backup.json") }) { Text("Ekspor") }
-                OutlinedButton({ importer.launch(arrayOf("application/json", "*/*")) }) { Text("Impor") }
+                Button({ exporter.launch("turboload-backup.json") }) { Text(stringResource(R.string.set_export)) }
+                OutlinedButton({ importer.launch(arrayOf("application/json", "*/*")) }) { Text(stringResource(R.string.set_import)) }
             }
         }
-        SectionCard("Updates") {
-            SwitchRow("Automatic Update Check", up.auto) { v -> updateSettings { it.copy(auto = v) } }
-            SwitchRow("Check on App Startup", up.onStartup) { v -> updateSettings { it.copy(onStartup = v) } }
-            SwitchRow("Notify When Update Available", up.notify) { v -> updateSettings { it.copy(notify = v) } }
-            SwitchRow("Download over Wi-Fi Only", up.wifiOnly) { v -> updateSettings { it.copy(wifiOnly = v) } }
-            Text("Check Interval")
+        SectionCard(stringResource(R.string.set_sec_updates)) {
+            SwitchRow(stringResource(R.string.set_upd_auto), up.auto) { v -> updateSettings { it.copy(auto = v) } }
+            SwitchRow(stringResource(R.string.set_upd_startup), up.onStartup) { v -> updateSettings { it.copy(onStartup = v) } }
+            SwitchRow(stringResource(R.string.set_upd_notify), up.notify) { v -> updateSettings { it.copy(notify = v) } }
+            SwitchRow(stringResource(R.string.set_upd_wifi), up.wifiOnly) { v -> updateSettings { it.copy(wifiOnly = v) } }
+            Text(stringResource(R.string.set_upd_interval))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(6 to "6h", 12 to "12h", 24 to "1d", 72 to "3d", 168 to "7d").forEach { (h, l) ->
-                    FilterChip(up.intervalHours == h, { updateSettings { it.copy(intervalHours = h) } }, label = { Text(l) })
+                listOf(6 to R.string.set_interval_6h, 12 to R.string.set_interval_12h, 24 to R.string.set_interval_1d, 72 to R.string.set_interval_3d, 168 to R.string.set_interval_7d).forEach { (h, l) ->
+                    FilterChip(up.intervalHours == h, { updateSettings { it.copy(intervalHours = h) } }, label = { Text(stringResource(l)) })
                 }
             }
             Button({ checkNow() }, enabled = upState !is UpdateState.Checking) {
-                Text(if (upState is UpdateState.Checking) "Checking…" else "Check for Updates")
+                Text(stringResource(if (upState is UpdateState.Checking) R.string.set_upd_checking else R.string.set_upd_check))
             }
-            Text("TurboLoad never downloads or installs an update silently: you approve every update, and Android's installer asks again.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.set_upd_note), style = MaterialTheme.typography.bodySmall)
         }
-        SectionCard("Tentang aplikasi") {
+        SectionCard(stringResource(R.string.set_sec_about)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TurboLogo(56.dp)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("TurboLoad", style = MaterialTheme.typography.titleLarge)
-                    Text("Advanced Android Download Manager", style = MaterialTheme.typography.bodySmall)
-                    Text("Versi $version", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.intro_tagline), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.set_version, version), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Text("TurboLoad adalah aplikasi Android Advanced Download Manager yang dirancang untuk memberikan pengalaman download cepat, stabil, dan efisien seperti Internet Download Manager (IDM) di PC.")
-            Text("\"Download Faster. Download Smarter.\"", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.set_about_desc))
+            Text(stringResource(R.string.set_about_slogan), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
             Text("© TurboLoad Team", style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ checkNow() }, enabled = upState !is UpdateState.Checking) { Text("Check for Updates") }
-                OutlinedButton({ onOpen("history") }) { Text("Update History") }
+                OutlinedButton({ checkNow() }, enabled = upState !is UpdateState.Checking) { Text(stringResource(R.string.set_upd_check)) }
+                OutlinedButton({ onOpen("history") }) { Text(stringResource(R.string.set_upd_history)) }
             }
         }
     }

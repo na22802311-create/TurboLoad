@@ -1,5 +1,7 @@
 package com.turboload.manager.ui
 
+import com.turboload.manager.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -63,27 +65,27 @@ fun HomeScreen(vm: MainViewModel, onAdd: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = cs.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Kecepatan unduh saat ini", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text(stringResource(R.string.home_current_speed), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                 Text(formatSpeed(stats.speed), style = MaterialTheme.typography.headlineMedium, color = cs.secondary)
-                Text("Jaringan: $net", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text(stringResource(R.string.home_network, net), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                 SpeedGraph(history)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("Total unduhan", "${stats.total}", cs.onSurface, Modifier.weight(1f))
-            StatCard("Aktif", "${stats.active}", cs.primary, Modifier.weight(1f))
+            StatCard(stringResource(R.string.home_total), "${stats.total}", cs.onSurface, Modifier.weight(1f))
+            StatCard(stringResource(R.string.home_active), "${stats.active}", cs.primary, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("Selesai", "${stats.done}", cs.secondary, Modifier.weight(1f))
-            StatCard("Gagal", "${stats.failed}", cs.error, Modifier.weight(1f))
+            StatCard(stringResource(R.string.home_done), "${stats.done}", cs.secondary, Modifier.weight(1f))
+            StatCard(stringResource(R.string.home_failed), "${stats.failed}", cs.error, Modifier.weight(1f))
         }
-        StatCard("Total ukuran yang sudah diunduh", formatBytes(stats.bytes), cs.onSurface, Modifier.fillMaxWidth())
+        StatCard(stringResource(R.string.home_total_bytes), formatBytes(stats.bytes), cs.onSurface, Modifier.fillMaxWidth())
         Button(onClick = onAdd, Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text("Tambah unduhan")
+            Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_add_download))
         }
         val active = list.filter { it.d.status in setOf(Status.DOWNLOADING, Status.QUEUED, Status.WAITING_NETWORK) }.take(3)
         if (active.isNotEmpty()) {
-            Text("Sedang berjalan", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.home_running), style = MaterialTheme.typography.titleMedium)
             active.forEach { DownloadCard(it, vm) }
         }
     }
