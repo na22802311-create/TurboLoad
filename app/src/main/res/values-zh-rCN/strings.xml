@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">“仅通过 Wi-Fi 下载”已开启。请连接 Wi-Fi，或在 设置 &gt; 更新 中将其关闭。</string>
     <string name="upd_err_failed">更新失败：%1$s</string>
     <string name="upd_err_load_releases">无法加载发布版本。</string>
+    <string name="rl_phase_browser_open">已打开浏览器</string>
+    <string name="rl_phase_waiting">等待新链接</string>
+    <string name="rl_phase_found">发现新链接</string>
+    <string name="rl_phase_verifying">正在验证链接</string>
+    <string name="rl_phase_updated">链接已更新</string>
+    <string name="rl_phase_resuming">正在继续下载</string>
+    <string name="rl_phase_mismatch">链接不匹配</string>
+    <string name="rl_phase_failed">链接更新失败</string>
+    <string name="rl_button">刷新链接</string>
+    <string name="rl_banner_title">刷新链接：%1$s</string>
+    <string name="rl_no_page">未保存来源页面：请打开网站生成新链接，或粘贴链接。</string>
+    <string name="rl_paste">粘贴链接</string>
+    <string name="rl_clip_invalid">剪贴板中没有 http/https 链接</string>
+    <string name="rl_cancel">取消</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">刷新链接：%1$s</string>
+    <string name="rl_toast_resuming">链接已更新，正在继续 %1$s</string>
+    <string name="rl_detail_from_pct">从 %1$s</string>
+    <string name="rl_detail_from_start">从头开始（服务器不支持断点续传）</string>
+    <string name="rl_err_size">大小不同：%1$s，应为 %2$s</string>
+    <string name="rl_err_range">新链接的服务器不支持断点续传</string>
+    <string name="rl_err_etag">ETag 不同：不是同一个文件</string>
+    <string name="rl_err_nomatch">链接与原下载不匹配（名称、路径、域名和来源页面均不同）</string>
 </resources>

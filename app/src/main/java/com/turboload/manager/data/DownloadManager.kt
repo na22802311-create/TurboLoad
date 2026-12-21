@@ -139,6 +139,20 @@ class DownloadManager(
         }
     }
 
+    /**
+     * Mengganti URL (dan header/cookie/User-Agent sesi) unduhan lama lalu melanjutkannya. Berkas .part dan segmen
+     * sengaja tidak disentuh, sehingga engine meneruskan dari byte terakhir. Pemanggil wajib sudah memverifikasi link barunya.
+     */
+    fun replaceLink(id: Long, url: String, headers: String, cookie: String, userAgent: String, etag: String?) {
+        scope.launch {
+            jobs[id]?.let { dao.setStatus(id, Status.PAUSED, null); it.cancelAndJoin() }
+            dao.get(id)?.let {
+                dao.update(it.copy(url = url, headers = headers, cookie = cookie, userAgent = userAgent, etag = etag ?: it.etag, error = null))
+            }
+            resume(id)
+        }
+    }
+
     fun delete(id: Long, deleteFile: Boolean) {
         scope.launch {
             jobs[id]?.let { dao.setStatus(id, Status.PAUSED, null); it.cancelAndJoin() }

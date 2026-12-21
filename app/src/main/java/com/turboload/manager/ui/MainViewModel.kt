@@ -10,7 +10,9 @@ import com.turboload.manager.TurboLoadApp
 import com.turboload.manager.data.*
 import com.turboload.manager.domain.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -68,6 +70,57 @@ class MainViewModel(private val app: TurboLoadApp) : ViewModel() {
     fun cancel(id: Long) = c.manager.cancel(id)
     fun restart(id: Long) = c.manager.restart(id)
     fun delete(id: Long, withFile: Boolean) = c.manager.delete(id, withFile)
+
+    // ---- Refresh Link: ganti URL unduhan gagal/terhenti tanpa membuat tugas baru ----
+    val refresh = MutableStateFlow<RefreshState?>(null)
+
+    fun startRefresh(id: Long) {
+        viewModelScope.launch {
+            val d = dao.get(id) ?: return@launch
+            val page = d.pageUrl
+            refresh.value = RefreshState(id, d.fileName, page, if (page != null) RefreshPhase.BROWSER_OPEN else RefreshPhase.WAITING)
+        }
+    }
+
+    fun cancelRefresh() { refresh.value = null }
+
+    /** Mengubah tahap hanya bila sesi refresh ini masih aktif (belum dibatalkan atau diganti sesi lain). */
+    private fun RefreshState.push(phase: RefreshPhase, detail: String? = null): Boolean {
+        var active = false
+        refresh.update { if (it?.startedAt == startedAt) { active = true; copy(phase = phase, detail = detail) } else it }
+        return active
+    }
+
+    /** Link baru dari browser/clipboard saat mode Refresh Link: diverifikasi terhadap unduhan lama, baru dipakai. */
+    fun submitRefresh(p: AddPrefill) {
+        val s = refresh.value ?: return
+        if (s.phase.busy || !s.push(RefreshPhase.FOUND)) return
+        viewModelScope.launch {
+            val lc = com.turboload.manager.i18n.Lang.ctx(app)
+            val old = dao.get(s.id)
+            if (old == null) { refresh.value = null; return@launch }
+            if (!s.push(RefreshPhase.VERIFYING)) return@launch
+            // Header/cookie/User-Agent hasil tangkapan baru menggantikan yang lama; yang kosong (link ditempel) memakai yang lama.
+            val cand = old.copy(
+                url = p.url.trim(), headers = p.headers.ifBlank { old.headers },
+                cookie = p.cookie.ifBlank { old.cookie }, userAgent = p.userAgent.ifBlank { old.userAgent },
+            )
+            val info = runCatching { c.manager.peek(cand) }.getOrElse {
+                s.push(RefreshPhase.FAILED, it.message ?: it.javaClass.simpleName)
+                return@launch
+            }
+            val why = linkMismatch(old, cand, info)
+            if (why != null) { s.push(RefreshPhase.MISMATCH, lc.getString(why.res, *why.args.toTypedArray())); return@launch }
+            if (!s.push(RefreshPhase.UPDATED)) return@launch
+            c.manager.replaceLink(old.id, cand.url, cand.headers, cand.cookie, cand.userAgent, info.etag)
+            s.push(
+                RefreshPhase.RESUMING,
+                if (old.resumable && old.totalBytes > 0) lc.getString(R.string.rl_detail_from_pct, "${old.downloadedBytes * 100 / old.totalBytes}%") else lc.getString(R.string.rl_detail_from_start),
+            )
+            delay(2500)
+            if (refresh.value?.phase == RefreshPhase.RESUMING) refresh.value = null
+        }
+    }
 
     fun update(f: (Prefs) -> Prefs) { c.settings.update(f); c.manager.pump() }
 

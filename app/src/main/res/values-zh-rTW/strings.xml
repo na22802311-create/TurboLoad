@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">「僅限 Wi-Fi 下載」已開啟。請連線至 Wi-Fi，或在 設定 &gt; 更新 中將其關閉。</string>
     <string name="upd_err_failed">更新失敗：%1$s</string>
     <string name="upd_err_load_releases">無法載入發布版本。</string>
+    <string name="rl_phase_browser_open">已開啟瀏覽器</string>
+    <string name="rl_phase_waiting">等待新連結</string>
+    <string name="rl_phase_found">發現新連結</string>
+    <string name="rl_phase_verifying">正在驗證連結</string>
+    <string name="rl_phase_updated">連結已更新</string>
+    <string name="rl_phase_resuming">正在繼續下載</string>
+    <string name="rl_phase_mismatch">連結不相符</string>
+    <string name="rl_phase_failed">連結更新失敗</string>
+    <string name="rl_button">重新整理連結</string>
+    <string name="rl_banner_title">重新整理連結：%1$s</string>
+    <string name="rl_no_page">未儲存來源頁面：請開啟網站產生新連結，或貼上連結。</string>
+    <string name="rl_paste">貼上連結</string>
+    <string name="rl_clip_invalid">剪貼簿中沒有 http/https 連結</string>
+    <string name="rl_cancel">取消</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">重新整理連結：%1$s</string>
+    <string name="rl_toast_resuming">連結已更新，正在繼續 %1$s</string>
+    <string name="rl_detail_from_pct">從 %1$s</string>
+    <string name="rl_detail_from_start">從頭開始（伺服器不支援續傳）</string>
+    <string name="rl_err_size">大小不同：%1$s，應為 %2$s</string>
+    <string name="rl_err_range">新連結的伺服器不支援續傳</string>
+    <string name="rl_err_etag">ETag 不同：不是同一個檔案</string>
+    <string name="rl_err_nomatch">連結與原下載不相符（名稱、路徑、網域和來源頁面皆不同）</string>
 </resources>

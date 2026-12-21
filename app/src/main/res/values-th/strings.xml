@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">\"ดาวน์โหลดผ่าน Wi-Fi เท่านั้น\" เปิดอยู่ เชื่อมต่อ Wi-Fi หรือปิดตัวเลือกนี้ในการตั้งค่า &gt; อัปเดต</string>
     <string name="upd_err_failed">อัปเดตไม่สำเร็จ: %1$s</string>
     <string name="upd_err_load_releases">โหลดรายการรุ่นไม่ได้</string>
+    <string name="rl_phase_browser_open">เปิดเบราว์เซอร์แล้ว</string>
+    <string name="rl_phase_waiting">กำลังรอลิงก์ใหม่</string>
+    <string name="rl_phase_found">พบลิงก์ใหม่</string>
+    <string name="rl_phase_verifying">กำลังตรวจสอบลิงก์</string>
+    <string name="rl_phase_updated">อัปเดตลิงก์แล้ว</string>
+    <string name="rl_phase_resuming">กำลังดาวน์โหลดต่อ</string>
+    <string name="rl_phase_mismatch">ลิงก์ไม่ตรงกัน</string>
+    <string name="rl_phase_failed">อัปเดตลิงก์ไม่สำเร็จ</string>
+    <string name="rl_button">รีเฟรชลิงก์</string>
+    <string name="rl_banner_title">รีเฟรชลิงก์: %1$s</string>
+    <string name="rl_no_page">ไม่ได้บันทึกหน้าต้นทาง: เปิดเว็บไซต์เพื่อสร้างลิงก์ใหม่ หรือวางลิงก์</string>
+    <string name="rl_paste">วางลิงก์</string>
+    <string name="rl_clip_invalid">คลิปบอร์ดไม่มีลิงก์ http/https</string>
+    <string name="rl_cancel">ยกเลิก</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">รีเฟรชลิงก์: %1$s</string>
+    <string name="rl_toast_resuming">อัปเดตลิงก์แล้ว กำลังดาวน์โหลดต่อ %1$s</string>
+    <string name="rl_detail_from_pct">จาก %1$s</string>
+    <string name="rl_detail_from_start">ตั้งแต่ต้น (เซิร์ฟเวอร์ไม่รองรับการดาวน์โหลดต่อ)</string>
+    <string name="rl_err_size">ขนาดต่างกัน: %1$s ที่คาดไว้ %2$s</string>
+    <string name="rl_err_range">เซิร์ฟเวอร์ของลิงก์ใหม่ไม่รองรับการดาวน์โหลดต่อ</string>
+    <string name="rl_err_etag">ETag ต่างกัน: ไม่ใช่ไฟล์เดียวกัน</string>
+    <string name="rl_err_nomatch">ลิงก์ไม่ตรงกับการดาวน์โหลดเดิม (ชื่อ เส้นทาง โดเมน และหน้าต้นทางต่างกัน)</string>
 </resources>

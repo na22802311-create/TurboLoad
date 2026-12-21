@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">「Wi-Fi のみでダウンロード」がオンです。Wi-Fi に接続するか、設定 &gt; アップデート でオフにしてください。</string>
     <string name="upd_err_failed">アップデートに失敗しました：%1$s</string>
     <string name="upd_err_load_releases">リリースを読み込めませんでした。</string>
+    <string name="rl_phase_browser_open">ブラウザを開きました</string>
+    <string name="rl_phase_waiting">新しいリンクを待っています</string>
+    <string name="rl_phase_found">新しいリンクを検出しました</string>
+    <string name="rl_phase_verifying">リンクを確認中</string>
+    <string name="rl_phase_updated">リンクを更新しました</string>
+    <string name="rl_phase_resuming">ダウンロードを再開中</string>
+    <string name="rl_phase_mismatch">リンクが一致しません</string>
+    <string name="rl_phase_failed">リンクの更新に失敗しました</string>
+    <string name="rl_button">リンクを更新</string>
+    <string name="rl_banner_title">リンクを更新：%1$s</string>
+    <string name="rl_no_page">元のページが保存されていません。サイトを開いて新しいリンクを作成するか、リンクを貼り付けてください。</string>
+    <string name="rl_paste">リンクを貼り付け</string>
+    <string name="rl_clip_invalid">クリップボードに http/https のリンクがありません</string>
+    <string name="rl_cancel">キャンセル</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">リンクを更新：%1$s</string>
+    <string name="rl_toast_resuming">リンクを更新しました。%1$sから再開します</string>
+    <string name="rl_detail_from_pct">%1$s から</string>
+    <string name="rl_detail_from_start">最初から（サーバーが再開に対応していません）</string>
+    <string name="rl_err_size">サイズが異なります：%1$s（期待値 %2$s）</string>
+    <string name="rl_err_range">新しいリンクのサーバーは再開に対応していません</string>
+    <string name="rl_err_etag">ETag が異なります：同じファイルではありません</string>
+    <string name="rl_err_nomatch">リンクが元のダウンロードと一致しません（名前、パス、ドメイン、元のページが異なります）</string>
 </resources>

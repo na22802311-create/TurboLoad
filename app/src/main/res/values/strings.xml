@@ -430,4 +430,27 @@
     <string name="upd_err_wifi_only">\"Download over Wi-Fi only\" is on. Connect to Wi-Fi or turn it off in Settings &gt; Updates.</string>
     <string name="upd_err_failed">Update failed: %1$s</string>
     <string name="upd_err_load_releases">Could not load releases.</string>
+    <string name="rl_phase_browser_open">Browser opened</string>
+    <string name="rl_phase_waiting">Waiting for new link</string>
+    <string name="rl_phase_found">New link found</string>
+    <string name="rl_phase_verifying">Verifying link</string>
+    <string name="rl_phase_updated">Link updated</string>
+    <string name="rl_phase_resuming">Resuming download</string>
+    <string name="rl_phase_mismatch">Link doesn\'t match</string>
+    <string name="rl_phase_failed">Failed to update link</string>
+    <string name="rl_button">Refresh link</string>
+    <string name="rl_banner_title">Refresh link: %1$s</string>
+    <string name="rl_no_page">Source page not saved: open the site, create a new link, or paste a link.</string>
+    <string name="rl_paste">Paste link</string>
+    <string name="rl_clip_invalid">Clipboard has no http/https link</string>
+    <string name="rl_cancel">Cancel</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">Refresh link: %1$s</string>
+    <string name="rl_toast_resuming">Link updated, resuming %1$s</string>
+    <string name="rl_detail_from_pct">from %1$s</string>
+    <string name="rl_detail_from_start">from the beginning (server doesn\'t support resume)</string>
+    <string name="rl_err_size">Different size: %1$s, expected %2$s</string>
+    <string name="rl_err_range">The new link\'s server doesn\'t support resume</string>
+    <string name="rl_err_etag">Different ETag: not the same file</string>
+    <string name="rl_err_nomatch">Link doesn\'t match the old download (name, path, domain and source page differ)</string>
 </resources>

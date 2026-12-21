@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">\"Yalnızca Wi-Fi ile indir\" açık. Wi-Fi\'a bağlanın veya Ayarlar &gt; Güncellemeler bölümünden kapatın.</string>
     <string name="upd_err_failed">Güncelleme başarısız: %1$s</string>
     <string name="upd_err_load_releases">Sürümler yüklenemedi.</string>
+    <string name="rl_phase_browser_open">Tarayıcı açıldı</string>
+    <string name="rl_phase_waiting">Yeni bağlantı bekleniyor</string>
+    <string name="rl_phase_found">Yeni bağlantı bulundu</string>
+    <string name="rl_phase_verifying">Bağlantı doğrulanıyor</string>
+    <string name="rl_phase_updated">Bağlantı güncellendi</string>
+    <string name="rl_phase_resuming">İndirme sürdürülüyor</string>
+    <string name="rl_phase_mismatch">Bağlantı eşleşmiyor</string>
+    <string name="rl_phase_failed">Bağlantı güncellenemedi</string>
+    <string name="rl_button">Bağlantıyı yenile</string>
+    <string name="rl_banner_title">Bağlantıyı yenile: %1$s</string>
+    <string name="rl_no_page">Kaynak sayfa kayıtlı değil: siteyi açıp yeni bir bağlantı oluşturun veya bağlantıyı yapıştırın.</string>
+    <string name="rl_paste">Bağlantıyı yapıştır</string>
+    <string name="rl_clip_invalid">Panoda http/https bağlantısı yok</string>
+    <string name="rl_cancel">İptal</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">Bağlantıyı yenile: %1$s</string>
+    <string name="rl_toast_resuming">Bağlantı güncellendi, %1$s sürdürülüyor</string>
+    <string name="rl_detail_from_pct">%1$s konumundan</string>
+    <string name="rl_detail_from_start">baştan (sunucu devam etmeyi desteklemiyor)</string>
+    <string name="rl_err_size">Boyut farklı: %1$s, beklenen %2$s</string>
+    <string name="rl_err_range">Yeni bağlantının sunucusu devam etmeyi desteklemiyor</string>
+    <string name="rl_err_etag">ETag farklı: aynı dosya değil</string>
+    <string name="rl_err_nomatch">Bağlantı eski indirmeyle eşleşmiyor (ad, yol, alan adı ve kaynak sayfa farklı)</string>
 </resources>

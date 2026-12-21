@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">\"Unduh hanya lewat Wi-Fi\" aktif. Hubungkan ke Wi-Fi atau matikan di Pengaturan &gt; Pembaruan.</string>
     <string name="upd_err_failed">Pembaruan gagal: %1$s</string>
     <string name="upd_err_load_releases">Tidak dapat memuat rilis.</string>
+    <string name="rl_phase_browser_open">Browser dibuka</string>
+    <string name="rl_phase_waiting">Menunggu link baru</string>
+    <string name="rl_phase_found">Link baru ditemukan</string>
+    <string name="rl_phase_verifying">Memverifikasi link</string>
+    <string name="rl_phase_updated">Link berhasil diperbarui</string>
+    <string name="rl_phase_resuming">Melanjutkan unduhan</string>
+    <string name="rl_phase_mismatch">Link tidak cocok</string>
+    <string name="rl_phase_failed">Gagal memperbarui link</string>
+    <string name="rl_button">Perbarui link</string>
+    <string name="rl_banner_title">Perbarui link: %1$s</string>
+    <string name="rl_no_page">Halaman asal tidak tersimpan: buka situsnya, buat link baru, atau tempel link.</string>
+    <string name="rl_paste">Tempel link</string>
+    <string name="rl_clip_invalid">Clipboard tidak berisi link http/https</string>
+    <string name="rl_cancel">Batalkan</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">Perbarui link: %1$s</string>
+    <string name="rl_toast_resuming">Link diperbarui, melanjutkan %1$s</string>
+    <string name="rl_detail_from_pct">dari %1$s</string>
+    <string name="rl_detail_from_start">dari awal (server tidak mendukung resume)</string>
+    <string name="rl_err_size">Ukuran berbeda: %1$s, seharusnya %2$s</string>
+    <string name="rl_err_range">Server link baru tidak mendukung resume</string>
+    <string name="rl_err_etag">ETag berbeda, berkas bukan yang sama</string>
+    <string name="rl_err_nomatch">Link tidak cocok dengan unduhan lama (nama, jalur, domain, dan halaman asal berbeda)</string>
 </resources>

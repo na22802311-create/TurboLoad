@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -12,6 +13,7 @@ import com.turboload.manager.R
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.turboload.manager.domain.AddResult
+import com.turboload.manager.domain.RefreshPhase
 import com.turboload.manager.update.UpdateDialog
 import com.turboload.manager.update.UpdateHistoryScreen
 import com.turboload.manager.domain.looksLikeDownload
@@ -23,6 +25,7 @@ private val tabs = listOf(
     R.string.nav_files to Icons.Rounded.Folder,
     R.string.nav_settings to Icons.Rounded.Settings,
 )
+private const val DOWNLOADS_TAB = 1
 private const val BROWSER_TAB = 2
 
 @Composable
@@ -42,10 +45,28 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var page by rememberSaveable { mutableStateOf("") }
     var addDialog by remember { mutableStateOf<AddPrefill?>(null) }
-    val browser = remember { BrowserHolder(ctx) { addDialog = it } }
+    val refresh by vm.refresh.collectAsStateWithLifecycle()
+    // Saat mode Refresh Link aktif, link yang ditangkap Browser memperbarui unduhan lama, bukan membuka dialog unduhan baru.
+    val route: (AddPrefill) -> Unit = { if (vm.refresh.value != null) vm.submitRefresh(it) else addDialog = it }
+    val browser = remember { BrowserHolder(ctx) { route(it) } }
 
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<AddPrefill?>(null) }
+
+    // Refresh Link dimulai: buka Browser yang sudah ada dan arahkan ke halaman asal bila tersimpan.
+    LaunchedEffect(refresh?.startedAt) {
+        val s = refresh ?: return@LaunchedEffect
+        tab = BROWSER_TAB
+        s.pageUrl?.let { browser.webView.loadUrl(it) }
+    }
+    // Link baru terverifikasi dan unduhan dilanjutkan: kembali ke daftar Unduhan.
+    LaunchedEffect(refresh?.phase) {
+        val s = refresh ?: return@LaunchedEffect
+        if (s.phase == RefreshPhase.RESUMING) {
+            tab = DOWNLOADS_TAB
+            toast(ctx, ctx.getString(R.string.rl_toast_resuming, s.detail.orEmpty()))
+        }
+    }
 
     // Link dari browser/aplikasi lain: satu per satu. Tanpa konfirmasi hanya untuk berkas yang jelas
     // (bertipe MIME file atau ekstensi dikenal); teks biasa yang dibagikan selalu ditanyakan dulu.
@@ -84,9 +105,12 @@ private fun MainScaffold(vm: MainViewModel, pending: AddPrefill?, clipUrl: Strin
             when (tab) {
                 0 -> HomeScreen(vm) { addDialog = AddPrefill() }
                 1 -> DownloadsScreen(vm) { addDialog = AddPrefill() }
-                2 -> BrowserScreen(browser, { page = "adblock" }, { addDialog = it }) { confirm = it }
+                2 -> BrowserScreen(browser, { page = "adblock" }, route) { if (refresh != null) vm.submitRefresh(it) else confirm = it }
                 3 -> FilesScreen(vm)
                 else -> SettingsScreen(vm) { page = it }
+            }
+            if (tab == BROWSER_TAB) refresh?.let { s ->
+                RefreshBanner(s, onPaste = { vm.submitRefresh(AddPrefill(url = it)) }, onCancel = vm::cancelRefresh, modifier = Modifier.align(Alignment.BottomCenter))
             }
         }
     }

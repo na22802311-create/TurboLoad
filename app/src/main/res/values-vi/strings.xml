@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">\"Chỉ tải qua Wi-Fi\" đang bật. Hãy kết nối Wi-Fi hoặc tắt trong Cài đặt &gt; Cập nhật.</string>
     <string name="upd_err_failed">Cập nhật thất bại: %1$s</string>
     <string name="upd_err_load_releases">Không thể tải danh sách bản phát hành.</string>
+    <string name="rl_phase_browser_open">Đã mở trình duyệt</string>
+    <string name="rl_phase_waiting">Đang chờ liên kết mới</string>
+    <string name="rl_phase_found">Đã tìm thấy liên kết mới</string>
+    <string name="rl_phase_verifying">Đang xác minh liên kết</string>
+    <string name="rl_phase_updated">Đã cập nhật liên kết</string>
+    <string name="rl_phase_resuming">Đang tiếp tục tải xuống</string>
+    <string name="rl_phase_mismatch">Liên kết không khớp</string>
+    <string name="rl_phase_failed">Cập nhật liên kết thất bại</string>
+    <string name="rl_button">Làm mới liên kết</string>
+    <string name="rl_banner_title">Làm mới liên kết: %1$s</string>
+    <string name="rl_no_page">Chưa lưu trang nguồn: hãy mở trang web để tạo liên kết mới hoặc dán liên kết.</string>
+    <string name="rl_paste">Dán liên kết</string>
+    <string name="rl_clip_invalid">Bộ nhớ tạm không có liên kết http/https</string>
+    <string name="rl_cancel">Hủy</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">Làm mới liên kết: %1$s</string>
+    <string name="rl_toast_resuming">Đã cập nhật liên kết, đang tiếp tục %1$s</string>
+    <string name="rl_detail_from_pct">từ %1$s</string>
+    <string name="rl_detail_from_start">từ đầu (máy chủ không hỗ trợ tiếp tục)</string>
+    <string name="rl_err_size">Kích thước khác: %1$s, dự kiến %2$s</string>
+    <string name="rl_err_range">Máy chủ của liên kết mới không hỗ trợ tiếp tục</string>
+    <string name="rl_err_etag">ETag khác: không phải cùng một tệp</string>
+    <string name="rl_err_nomatch">Liên kết không khớp với bản tải cũ (tên, đường dẫn, miền và trang nguồn đều khác)</string>
 </resources>

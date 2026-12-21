@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">\"Descargar solo con Wi-Fi\" está activado. Conéctate a Wi-Fi o desactívalo en Ajustes &gt; Actualizaciones.</string>
     <string name="upd_err_failed">Error de actualización: %1$s</string>
     <string name="upd_err_load_releases">No se pudieron cargar las versiones.</string>
+    <string name="rl_phase_browser_open">Navegador abierto</string>
+    <string name="rl_phase_waiting">Esperando nuevo enlace</string>
+    <string name="rl_phase_found">Nuevo enlace encontrado</string>
+    <string name="rl_phase_verifying">Verificando enlace</string>
+    <string name="rl_phase_updated">Enlace actualizado</string>
+    <string name="rl_phase_resuming">Reanudando descarga</string>
+    <string name="rl_phase_mismatch">El enlace no coincide</string>
+    <string name="rl_phase_failed">No se pudo actualizar el enlace</string>
+    <string name="rl_button">Actualizar enlace</string>
+    <string name="rl_banner_title">Actualizar enlace: %1$s</string>
+    <string name="rl_no_page">Página de origen no guardada: abre el sitio, crea un enlace nuevo o pega un enlace.</string>
+    <string name="rl_paste">Pegar enlace</string>
+    <string name="rl_clip_invalid">El portapapeles no contiene un enlace http/https</string>
+    <string name="rl_cancel">Cancelar</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">Actualizar enlace: %1$s</string>
+    <string name="rl_toast_resuming">Enlace actualizado, reanudando %1$s</string>
+    <string name="rl_detail_from_pct">desde %1$s</string>
+    <string name="rl_detail_from_start">desde el principio (el servidor no admite reanudar)</string>
+    <string name="rl_err_size">Tamaño distinto: %1$s, se esperaba %2$s</string>
+    <string name="rl_err_range">El servidor del nuevo enlace no admite reanudar</string>
+    <string name="rl_err_etag">ETag distinto: no es el mismo archivo</string>
+    <string name="rl_err_nomatch">El enlace no coincide con la descarga anterior (nombre, ruta, dominio y página de origen son distintos)</string>
 </resources>

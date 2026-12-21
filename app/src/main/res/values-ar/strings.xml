@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">خيار «التنزيل عبر Wi-Fi فقط» مفعّل. اتصل بشبكة Wi-Fi أو أوقفه من الإعدادات &gt; التحديثات.</string>
     <string name="upd_err_failed">فشل التحديث: %1$s</string>
     <string name="upd_err_load_releases">تعذر تحميل الإصدارات.</string>
+    <string name="rl_phase_browser_open">تم فتح المتصفح</string>
+    <string name="rl_phase_waiting">في انتظار رابط جديد</string>
+    <string name="rl_phase_found">تم العثور على رابط جديد</string>
+    <string name="rl_phase_verifying">جارٍ التحقق من الرابط</string>
+    <string name="rl_phase_updated">تم تحديث الرابط</string>
+    <string name="rl_phase_resuming">جارٍ استئناف التنزيل</string>
+    <string name="rl_phase_mismatch">الرابط غير مطابق</string>
+    <string name="rl_phase_failed">فشل تحديث الرابط</string>
+    <string name="rl_button">تحديث الرابط</string>
+    <string name="rl_banner_title">تحديث الرابط: %1$s</string>
+    <string name="rl_no_page">الصفحة المصدر غير محفوظة: افتح الموقع وأنشئ رابطًا جديدًا أو الصق رابطًا.</string>
+    <string name="rl_paste">لصق الرابط</string>
+    <string name="rl_clip_invalid">الحافظة لا تحتوي على رابط http/https</string>
+    <string name="rl_cancel">إلغاء</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">تحديث الرابط: %1$s</string>
+    <string name="rl_toast_resuming">تم تحديث الرابط، جارٍ استئناف %1$s</string>
+    <string name="rl_detail_from_pct">من %1$s</string>
+    <string name="rl_detail_from_start">من البداية (الخادم لا يدعم الاستئناف)</string>
+    <string name="rl_err_size">حجم مختلف: %1$s، المتوقع %2$s</string>
+    <string name="rl_err_range">خادم الرابط الجديد لا يدعم الاستئناف</string>
+    <string name="rl_err_etag">ETag مختلف: ليس الملف نفسه</string>
+    <string name="rl_err_nomatch">الرابط لا يطابق التنزيل القديم (الاسم والمسار والنطاق والصفحة المصدر مختلفة)</string>
 </resources>

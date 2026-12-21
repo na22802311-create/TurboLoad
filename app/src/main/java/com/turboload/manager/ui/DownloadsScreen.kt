@@ -31,6 +31,8 @@ fun DownloadCard(u: DownloadUi, vm: MainViewModel) {
     val ctx = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
     var alsoFile by remember { mutableStateOf(false) }
+    val refresh by vm.refresh.collectAsStateWithLifecycle()
+    val refreshing = refresh?.takeIf { it.id == d.id }
     val cs = MaterialTheme.colorScheme
     val statusColor = when (d.status) {
         Status.COMPLETED -> cs.secondary
@@ -62,6 +64,13 @@ fun DownloadCard(u: DownloadUi, vm: MainViewModel) {
                         style = MaterialTheme.typography.bodySmall, color = cs.secondary)
             }
             d.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.error) }
+            refreshing?.let {
+                Text(
+                    stringResource(R.string.rl_card_status, phaseText(it)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (it.phase == RefreshPhase.MISMATCH || it.phase == RefreshPhase.FAILED) cs.error else cs.secondary,
+                )
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 when (d.status) {
@@ -72,10 +81,13 @@ fun DownloadCard(u: DownloadUi, vm: MainViewModel) {
                     Status.PAUSED -> {
                         IconButton({ vm.resume(d.id) }) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.dl_resume)) }
                         IconButton({ vm.cancel(d.id) }) { Icon(Icons.Rounded.Close, stringResource(R.string.dl_stop)) }
+                        RefreshLinkButton { vm.startRefresh(d.id) }
                     }
                     Status.FAILED, Status.CANCELED -> {
                         IconButton({ vm.resume(d.id) }) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.dl_retry)) }
                         IconButton({ vm.restart(d.id) }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.dl_restart)) }
+                        // Dibatalkan menghapus .part dan segmen, jadi tidak ada progres yang bisa dilanjutkan dengan link baru.
+                        if (d.status == Status.FAILED) RefreshLinkButton { vm.startRefresh(d.id) }
                     }
                     Status.COMPLETED -> {
                         IconButton({ d.filePath?.let { openWithGuard(ctx, d.category, it, d.mimeType) } }) { Icon(Icons.Rounded.OpenInNew, stringResource(R.string.dl_open)) }

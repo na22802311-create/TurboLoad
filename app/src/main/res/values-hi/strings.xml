@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">«केवल Wi-Fi पर डाउनलोड करें» चालू है। Wi-Fi से जुड़ें या इसे सेटिंग &gt; अपडेट में बंद करें।</string>
     <string name="upd_err_failed">अपडेट विफल: %1$s</string>
     <string name="upd_err_load_releases">रिलीज़ लोड नहीं हो सकीं।</string>
+    <string name="rl_phase_browser_open">ब्राउज़र खुल गया</string>
+    <string name="rl_phase_waiting">नए लिंक की प्रतीक्षा</string>
+    <string name="rl_phase_found">नया लिंक मिला</string>
+    <string name="rl_phase_verifying">लिंक सत्यापित हो रहा है</string>
+    <string name="rl_phase_updated">लिंक अपडेट हो गया</string>
+    <string name="rl_phase_resuming">डाउनलोड फिर शुरू हो रहा है</string>
+    <string name="rl_phase_mismatch">लिंक मेल नहीं खाता</string>
+    <string name="rl_phase_failed">लिंक अपडेट नहीं हो सका</string>
+    <string name="rl_button">लिंक रीफ़्रेश करें</string>
+    <string name="rl_banner_title">लिंक रीफ़्रेश करें: %1$s</string>
+    <string name="rl_no_page">स्रोत पेज सहेजा नहीं गया: साइट खोलें, नया लिंक बनाएँ या लिंक पेस्ट करें।</string>
+    <string name="rl_paste">लिंक पेस्ट करें</string>
+    <string name="rl_clip_invalid">क्लिपबोर्ड में http/https लिंक नहीं है</string>
+    <string name="rl_cancel">रद्द करें</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">लिंक रीफ़्रेश करें: %1$s</string>
+    <string name="rl_toast_resuming">लिंक अपडेट हुआ, %1$s फिर शुरू हो रहा है</string>
+    <string name="rl_detail_from_pct">%1$s से</string>
+    <string name="rl_detail_from_start">शुरुआत से (सर्वर रिज़्यूम का समर्थन नहीं करता)</string>
+    <string name="rl_err_size">आकार अलग है: %1$s, अपेक्षित %2$s</string>
+    <string name="rl_err_range">नए लिंक का सर्वर रिज़्यूम का समर्थन नहीं करता</string>
+    <string name="rl_err_etag">ETag अलग है: यह वही फ़ाइल नहीं है</string>
+    <string name="rl_err_nomatch">लिंक पुराने डाउनलोड से मेल नहीं खाता (नाम, पथ, डोमेन और स्रोत पेज अलग हैं)</string>
 </resources>

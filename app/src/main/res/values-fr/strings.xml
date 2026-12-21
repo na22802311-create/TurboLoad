@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">\"Télécharger uniquement en Wi-Fi\" est activé. Connectez-vous au Wi-Fi ou désactivez-le dans Réglages &gt; Mises à jour.</string>
     <string name="upd_err_failed">Échec de la mise à jour : %1$s</string>
     <string name="upd_err_load_releases">Impossible de charger les versions.</string>
+    <string name="rl_phase_browser_open">Navigateur ouvert</string>
+    <string name="rl_phase_waiting">En attente d\'un nouveau lien</string>
+    <string name="rl_phase_found">Nouveau lien trouvé</string>
+    <string name="rl_phase_verifying">Vérification du lien</string>
+    <string name="rl_phase_updated">Lien mis à jour</string>
+    <string name="rl_phase_resuming">Reprise du téléchargement</string>
+    <string name="rl_phase_mismatch">Le lien ne correspond pas</string>
+    <string name="rl_phase_failed">Échec de la mise à jour du lien</string>
+    <string name="rl_button">Actualiser le lien</string>
+    <string name="rl_banner_title">Actualiser le lien : %1$s</string>
+    <string name="rl_no_page">Page source non enregistrée : ouvrez le site, créez un nouveau lien ou collez un lien.</string>
+    <string name="rl_paste">Coller le lien</string>
+    <string name="rl_clip_invalid">Le presse-papiers ne contient pas de lien http/https</string>
+    <string name="rl_cancel">Annuler</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">Actualiser le lien : %1$s</string>
+    <string name="rl_toast_resuming">Lien mis à jour, reprise de %1$s</string>
+    <string name="rl_detail_from_pct">à partir de %1$s</string>
+    <string name="rl_detail_from_start">depuis le début (le serveur ne prend pas en charge la reprise)</string>
+    <string name="rl_err_size">Taille différente : %1$s, attendu %2$s</string>
+    <string name="rl_err_range">Le serveur du nouveau lien ne prend pas en charge la reprise</string>
+    <string name="rl_err_etag">ETag différent : ce n\'est pas le même fichier</string>
+    <string name="rl_err_nomatch">Le lien ne correspond pas à l\'ancien téléchargement (nom, chemin, domaine et page source diffèrent)</string>
 </resources>

@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">Включена опция «Скачивать только по Wi-Fi». Подключитесь к Wi-Fi или отключите её в разделе Настройки &gt; Обновления.</string>
     <string name="upd_err_failed">Не удалось обновить: %1$s</string>
     <string name="upd_err_load_releases">Не удалось загрузить список выпусков.</string>
+    <string name="rl_phase_browser_open">Браузер открыт</string>
+    <string name="rl_phase_waiting">Ожидание новой ссылки</string>
+    <string name="rl_phase_found">Найдена новая ссылка</string>
+    <string name="rl_phase_verifying">Проверка ссылки</string>
+    <string name="rl_phase_updated">Ссылка обновлена</string>
+    <string name="rl_phase_resuming">Возобновление загрузки</string>
+    <string name="rl_phase_mismatch">Ссылка не совпадает</string>
+    <string name="rl_phase_failed">Не удалось обновить ссылку</string>
+    <string name="rl_button">Обновить ссылку</string>
+    <string name="rl_banner_title">Обновить ссылку: %1$s</string>
+    <string name="rl_no_page">Исходная страница не сохранена: откройте сайт, создайте новую ссылку или вставьте ссылку.</string>
+    <string name="rl_paste">Вставить ссылку</string>
+    <string name="rl_clip_invalid">В буфере обмена нет ссылки http/https</string>
+    <string name="rl_cancel">Отмена</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">Обновить ссылку: %1$s</string>
+    <string name="rl_toast_resuming">Ссылка обновлена, продолжаем %1$s</string>
+    <string name="rl_detail_from_pct">с %1$s</string>
+    <string name="rl_detail_from_start">с начала (сервер не поддерживает докачку)</string>
+    <string name="rl_err_size">Другой размер: %1$s, ожидалось %2$s</string>
+    <string name="rl_err_range">Сервер новой ссылки не поддерживает докачку</string>
+    <string name="rl_err_etag">ETag отличается: это не тот же файл</string>
+    <string name="rl_err_nomatch">Ссылка не совпадает со старой загрузкой (имя, путь, домен и исходная страница различаются)</string>
 </resources>

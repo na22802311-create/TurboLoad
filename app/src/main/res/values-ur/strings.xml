@@ -428,4 +428,27 @@
     <string name="upd_err_wifi_only">«صرف Wi-Fi پر ڈاؤن لوڈ کریں» آن ہے۔ Wi-Fi سے جڑیں یا اسے سیٹنگز &gt; اپ ڈیٹس میں بند کریں۔</string>
     <string name="upd_err_failed">اپ ڈیٹ ناکام: %1$s</string>
     <string name="upd_err_load_releases">ریلیزز لوڈ نہیں ہو سکیں۔</string>
+    <string name="rl_phase_browser_open">براؤزر کھل گیا</string>
+    <string name="rl_phase_waiting">نئے لنک کا انتظار</string>
+    <string name="rl_phase_found">نیا لنک مل گیا</string>
+    <string name="rl_phase_verifying">لنک کی تصدیق ہو رہی ہے</string>
+    <string name="rl_phase_updated">لنک اپ ڈیٹ ہو گیا</string>
+    <string name="rl_phase_resuming">ڈاؤن لوڈ دوبارہ شروع ہو رہا ہے</string>
+    <string name="rl_phase_mismatch">لنک مطابقت نہیں رکھتا</string>
+    <string name="rl_phase_failed">لنک اپ ڈیٹ نہیں ہو سکا</string>
+    <string name="rl_button">لنک ریفریش کریں</string>
+    <string name="rl_banner_title">لنک ریفریش کریں: %1$s</string>
+    <string name="rl_no_page">ماخذ صفحہ محفوظ نہیں: سائٹ کھولیں، نیا لنک بنائیں یا لنک پیسٹ کریں۔</string>
+    <string name="rl_paste">لنک پیسٹ کریں</string>
+    <string name="rl_clip_invalid">کلپ بورڈ میں http/https لنک نہیں ہے</string>
+    <string name="rl_cancel">منسوخ کریں</string>
+    <string name="rl_with_detail">%1$s • %2$s</string>
+    <string name="rl_card_status">لنک ریفریش کریں: %1$s</string>
+    <string name="rl_toast_resuming">لنک اپ ڈیٹ ہو گیا، %1$s دوبارہ شروع ہو رہا ہے</string>
+    <string name="rl_detail_from_pct">%1$s سے</string>
+    <string name="rl_detail_from_start">شروع سے (سرور ریزیوم کی حمایت نہیں کرتا)</string>
+    <string name="rl_err_size">سائز مختلف ہے: %1$s، متوقع %2$s</string>
+    <string name="rl_err_range">نئے لنک کا سرور ریزیوم کی حمایت نہیں کرتا</string>
+    <string name="rl_err_etag">ETag مختلف ہے: یہ وہی فائل نہیں</string>
+    <string name="rl_err_nomatch">لنک پرانے ڈاؤن لوڈ سے مطابقت نہیں رکھتا (نام، راستہ، ڈومین اور ماخذ صفحہ مختلف ہیں)</string>
 </resources>
