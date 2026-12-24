@@ -291,15 +291,24 @@ class DownloadEngine(
             dao.deleteSegments(d.id)
             throw FatalException(s(R.string.svc_err_checksum))
         }
-        val path = Storage.finalize(ctx, part, d.fileName, d.mimeType, settings.state.value.saveTreeUri)
-        val cur = dao.get(d.id) ?: return
-        dao.update(
-            cur.copy(
-                status = Status.COMPLETED, downloadedBytes = total, totalBytes = total,
-                filePath = path, completedAt = System.currentTimeMillis(), error = null,
+        // Dari sini tidak boleh dibatalkan: menyalin berkas besar ke folder tujuan butuh waktu, dan bila Jeda/jaringan putus
+        // memotongnya sesudah .part terhapus tetapi sebelum status Selesai tercatat, unduhan akan mulai dari nol.
+        withContext(NonCancellable) {
+            val ext = d.fileName.substringAfterLast('.', "").lowercase()
+            val name = if (!d.nameLocked && (ext.isEmpty() || ext == "bin")) {
+                Names.sniffExt(part)?.let { d.fileName.removeSuffix(".bin") + "." + it } ?: d.fileName
+            } else d.fileName
+            val path = Storage.finalize(ctx, part, name, d.mimeType, settings.state.value.saveTreeUri)
+            val cur = dao.get(d.id) ?: return@withContext
+            dao.update(
+                cur.copy(
+                    status = Status.COMPLETED, downloadedBytes = total, totalBytes = total, fileName = name,
+                    filePath = path, completedAt = System.currentTimeMillis(), error = null,
+                )
             )
-        )
-        dao.deleteSegments(d.id)
+            part.delete()
+            dao.deleteSegments(d.id)
+        }
     }
 
     private fun sha256(f: File): String {

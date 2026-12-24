@@ -25,11 +25,36 @@ object Names {
         return Uri.decode(seg ?: "download")
     }
 
+    /** Ekstensi dari byte awal berkas (magic number); null bila tidak dikenali. */
+    fun sniffExt(f: File): String? {
+        val b = ByteArray(16)
+        val n = f.inputStream().use { it.read(b) }
+        fun at(i: Int, s: String) = n >= i + s.length && s.indices.all { b[i + it] == s[it].code.toByte() }
+        return when {
+            at(0, "PK\u0003\u0004") -> "zip"
+            at(0, "Rar!") -> "rar"
+            at(0, "7z\u00BC\u00AF\u0027\u001C") -> "7z"
+            at(0, "%PDF") -> "pdf"
+            at(4, "ftyp") -> "mp4"
+            at(0, "\u001A\u0045\u00DF\u00A3") -> "mkv"
+            at(0, "\u001F\u008B") -> "gz"
+            at(0, "OggS") -> "ogg"
+            at(0, "fLaC") -> "flac"
+            at(0, "ID3") -> "mp3"
+            at(0, "\u0089PNG") -> "png"
+            at(0, "GIF8") -> "gif"
+            at(0, "RIFF") && at(8, "WEBP") -> "webp"
+            n >= 3 && b[0] == 0xFF.toByte() && b[1] == 0xD8.toByte() && b[2] == 0xFF.toByte() -> "jpg"
+            else -> null
+        }
+    }
+
     fun sanitize(n: String): String =
         n.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().trim('.').ifBlank { "download" }.take(150)
 
     fun withExtension(name: String, mime: String?): String {
-        if (name.substringAfterLast('.', "").isNotEmpty() || mime == null) return name
+        // octet-stream berarti "tidak diketahui": jangan menempelkan ".bin"; ekstensi dicari dari isi berkas saat selesai (sniffExt).
+        if (name.substringAfterLast('.', "").isNotEmpty() || mime == null || mime == "application/octet-stream") return name
         val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: return name
         return "$name.$ext"
     }
@@ -65,11 +90,15 @@ object Storage {
             val unique = uniqueName(safe) { tree.findFile(it) != null }
             val doc = tree.createFile(guessMime(unique), unique)
                 ?: throw IOException(s(ctx, R.string.svc_err_create))
-            val out = ctx.contentResolver.openOutputStream(doc.uri, "w")
-                ?: throw IOException(s(ctx, R.string.svc_err_open))
-            out.use { o -> part.inputStream().use { it.copyTo(o, 256 * 1024) } }
-            part.delete()
-            return doc.uri.toString()
+            try {
+                val out = ctx.contentResolver.openOutputStream(doc.uri, "w")
+                    ?: throw IOException(s(ctx, R.string.svc_err_open))
+                out.use { o -> part.inputStream().use { it.copyTo(o, 256 * 1024) } }
+            } catch (e: Exception) {
+                doc.delete() // jangan tinggalkan berkas setengah jadi di folder tujuan
+                throw e
+            }
+            return doc.uri.toString() // .part dihapus pemanggil, setelah status Selesai tercatat
         }
         val dir = baseDir(ctx)
         val dest = File(dir, uniqueName(safe) { File(dir, it).exists() })
