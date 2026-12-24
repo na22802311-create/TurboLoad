@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">ค่าตรวจสอบ SHA-256 ไม่ตรงกัน ไฟล์ถูกทิ้งแล้ว</string>
     <string name="svc_err_folder">เข้าถึงโฟลเดอร์จัดเก็บไม่ได้ เลือกใหม่อีกครั้งในการตั้งค่า</string>
     <string name="svc_err_create">สร้างไฟล์ในโฟลเดอร์ที่เลือกไม่สำเร็จ</string>
+    <string name="svc_err_no_space">พื้นที่จัดเก็บไม่พอ: ต้องการ %1$s เหลือ %2$s</string>
     <string name="svc_err_open">เปิดไฟล์ปลายทางไม่สำเร็จ</string>
     <string name="svc_file_fallback">ไฟล์</string>
     <string name="set_up_to_date">TurboLoad เป็นเวอร์ชันล่าสุดแล้ว</string>

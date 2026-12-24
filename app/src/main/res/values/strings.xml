@@ -256,6 +256,7 @@
     <string name="svc_err_checksum">SHA-256 checksum does not match; file discarded</string>
     <string name="svc_err_folder">The storage folder is not accessible. Choose it again in Settings.</string>
     <string name="svc_err_create">Failed to create the file in the chosen folder</string>
+    <string name="svc_err_no_space">Not enough storage space: %1$s needed, %2$s available</string>
     <string name="svc_err_open">Failed to open the destination file</string>
     <string name="svc_file_fallback">file</string>
     <string name="set_up_to_date">TurboLoad is up to date.</string>

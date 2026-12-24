@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">المجموع الاختباري SHA-256 غير مطابق؛ تم تجاهل الملف</string>
     <string name="svc_err_folder">لا يمكن الوصول إلى مجلد التخزين. اختره مجددًا من الإعدادات.</string>
     <string name="svc_err_create">تعذر إنشاء الملف في المجلد المحدد</string>
+    <string name="svc_err_no_space">مساحة التخزين غير كافية: المطلوب %1$s والمتاح %2$s</string>
     <string name="svc_err_open">تعذر فتح ملف الوجهة</string>
     <string name="svc_file_fallback">ملف</string>
     <string name="set_up_to_date">TurboLoad محدّث.</string>

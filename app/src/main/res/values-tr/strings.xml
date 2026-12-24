@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">SHA-256 sağlama toplamı eşleşmiyor; dosya silindi</string>
     <string name="svc_err_folder">Depolama klasörüne erişilemiyor. Ayarlar\'dan yeniden seçin.</string>
     <string name="svc_err_create">Seçilen klasörde dosya oluşturulamadı</string>
+    <string name="svc_err_no_space">Yetersiz depolama alanı: %1$s gerekli, %2$s boş</string>
     <string name="svc_err_open">Hedef dosya açılamadı</string>
     <string name="svc_file_fallback">dosya</string>
     <string name="set_up_to_date">TurboLoad güncel.</string>

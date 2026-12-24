@@ -110,6 +110,7 @@ class AddDownloadUseCase(
                 authUser = r.authUser.trim(), authPassEnc = Crypto.encrypt(r.authPass),
                 sha256 = r.sha256.trim(), category = Category.of(name, null).name,
                 status = if (r.startNow) Status.QUEUED else Status.PAUSED, scheduledAt = r.scheduledAt,
+                workTree = settings.state.value.saveTreeUri,
             )
         )
         if (r.scheduledAt > System.currentTimeMillis()) scheduleAt(ctx, r.scheduledAt)

@@ -10,9 +10,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import com.turboload.manager.R
-import java.io.File
+import com.turboload.manager.domain.formatBytes
 import java.io.IOException
-import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
@@ -20,7 +19,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Hasil membaca byte pertama sebuah URL: dipakai dialog konfirmasi dan probe engine. */
-data class LinkInfo(val name: String, val size: Long, val mime: String?, val ranges: Boolean, val etag: String?)
+data class LinkInfo(val name: String, val size: Long, val mime: String?, val ranges: Boolean, val etag: String?, val lastModified: String? = null)
 
 data class Live(val downloaded: Long, val total: Long, val speed: Long)
 
@@ -28,6 +27,7 @@ private const val UNKNOWN_END = Long.MAX_VALUE - 1
 private const val MIN_SEGMENT = 512L * 1024
 private const val MIN_STEAL = 1024L * 1024
 private const val MAX_RETRY = 6
+private const val MIN_FREE = 16L * 1024 * 1024 // sisa ruang minimum di luar ukuran berkas
 
 private class FatalException(msg: String) : IOException(msg)
 private class HttpException(val code: Int) : IOException("HTTP $code")
@@ -39,20 +39,40 @@ private class Seg(val start: Long, @Volatile var end: Long, pos0: Long) {
     fun done(): Long = max(0L, min(pos.get(), end + 1) - start)
 }
 
-/** Pembatas kecepatan global (token bucket); 0 = tanpa batas. */
+/**
+ * Pembatas kecepatan global (token bucket) yang dipakai bersama oleh semua koneksi dan segmen, jadi 32 koneksi tetap berbagi
+ * satu anggaran. Batas dibaca ulang di setiap pengambilan dan penunggu tidak menyimpan jadwal tidur, sehingga perubahan batas
+ * (termasuk ke 0 = tanpa batas) berlaku dalam hitungan milidetik tanpa memutus koneksi. Lonjakan dibatasi 0,25 detik anggaran.
+ */
 class SpeedLimiter(private val bytesPerSec: () -> Long) {
     private var allowance = 0.0
     private var last = System.nanoTime()
 
+    /** Mengambil hingga [want] byte dari anggaran sekarang; 0 = belum ada, coba lagi sebentar. */
     @Synchronized
-    fun reserve(n: Int): Long {
+    fun tryTake(want: Int): Int {
         val limit = bytesPerSec()
-        if (limit <= 0) return 0
         val now = System.nanoTime()
-        allowance = min(limit.toDouble(), allowance + (now - last) / 1e9 * limit)
+        if (limit <= 0) { allowance = 0.0; last = now; return want }
+        val need = min(min(want, 4096).toDouble(), limit.toDouble())
+        allowance = min(max(limit / 4.0, need), allowance + (now - last) / 1e9 * limit)
         last = now
-        allowance -= n
-        return if (allowance < 0) ((-allowance) / limit * 1000).toLong() else 0
+        if (allowance < need) return 0
+        val g = min(want.toDouble(), allowance).toInt()
+        allowance -= g
+        return g
+    }
+
+    /** Mengembalikan jatah yang tidak terpakai (bacaan lebih pendek dari yang diminta). */
+    @Synchronized
+    fun giveBack(n: Int) { if (n > 0 && bytesPerSec() > 0) allowance += n }
+
+    suspend fun acquire(want: Int): Int {
+        while (true) {
+            val g = tryTake(want)
+            if (g > 0) return g
+            delay(20) // shortcut: polling 20 ms, bukan antrean adil; cukup untuk 32 koneksi, ganti dengan antrean bila perlu
+        }
     }
 }
 
@@ -71,6 +91,7 @@ class DownloadEngine(
         .followRedirects(true).followSslRedirects(true)
         .build()
     private val limiter = SpeedLimiter { settings.state.value.speedLimitKbps * 1024L }
+    private val lastModified = java.util.concurrent.ConcurrentHashMap<Long, String>() // hanya untuk metadata persiapan
     private val _live = MutableStateFlow<Map<Long, Live>>(emptyMap())
     val live: StateFlow<Map<Long, Live>> = _live
 
@@ -90,7 +111,7 @@ class DownloadEngine(
 
     suspend fun run(id: Long) = withContext(Dispatchers.IO) {
         var d = dao.get(id) ?: return@withContext
-        val part = File(Storage.workDir(ctx), "$id.part")
+        val part = Part(ctx, d.workTree, id)
         val segs = mutableListOf<Seg>()
         var finished = false
         try {
@@ -132,12 +153,13 @@ class DownloadEngine(
                     Names.fromDisposition(r.header("Content-Disposition")) ?: Names.fromUrl(r.request.url.toString()), mime
                 )
             )
-            LinkInfo(name, total, mime, ranges, r.header("ETag"))
+            LinkInfo(name, total, mime, ranges, r.header("ETag"), r.header("Last-Modified"))
         }
     }
 
     private suspend fun probe(d: DownloadEntity): DownloadEntity {
         val i = peek(d)
+        i.lastModified?.let { lastModified[d.id] = it }
         val name = if (d.nameLocked) d.fileName else i.name
         val n = d.copy(
             totalBytes = i.size, resumable = i.ranges, fileName = name, mimeType = i.mime, etag = i.etag,
@@ -147,14 +169,18 @@ class DownloadEngine(
         return n
     }
 
-    private suspend fun loadSegments(d: DownloadEntity, part: File, ranges: Boolean, segs: MutableList<Seg>) {
+    private suspend fun loadSegments(d: DownloadEntity, part: Part, ranges: Boolean, segs: MutableList<Seg>) {
         val saved = dao.segments(d.id)
         if (ranges && saved.isNotEmpty() && part.exists() && part.length() == d.totalBytes) {
             saved.forEach { segs += Seg(it.start, it.end, it.pos) }
             return
         }
+        // Persiapan sebelum byte pertama diunduh: ruang cukup, folder bisa ditulis, berkas sementara dan metadata berhasil dibuat.
         dao.deleteSegments(d.id)
-        RandomAccessFile(part, "rw").use { it.setLength(if (ranges) d.totalBytes else 0) }
+        if (d.totalBytes > 0 && part.freeBytes() < d.totalBytes + MIN_FREE)
+            throw FatalException(s(R.string.svc_err_no_space, formatBytes(d.totalBytes), formatBytes(part.freeBytes())))
+        part.ensureSize(if (ranges) d.totalBytes else 0)
+        part.writeMeta(meta(d, ranges))
         if (!ranges) {
             segs += Seg(0, if (d.totalBytes >= 0) d.totalBytes - 1 else UNKNOWN_END, 0)
             return
@@ -168,7 +194,7 @@ class DownloadEngine(
         }
     }
 
-    private suspend fun downloadAll(d: DownloadEntity, ranges: Boolean, part: File, segs: MutableList<Seg>) =
+    private suspend fun downloadAll(d: DownloadEntity, ranges: Boolean, part: Part, segs: MutableList<Seg>) =
         coroutineScope {
             val ticker = launch { tick(d, segs) }
             try {
@@ -225,7 +251,7 @@ class DownloadEngine(
         dao.progress(id, done)
     }
 
-    private suspend fun fetch(d: DownloadEntity, seg: Seg, part: File, ranges: Boolean) {
+    private suspend fun fetch(d: DownloadEntity, seg: Seg, part: Part, ranges: Boolean) {
         var attempt = 0
         while (true) {
             currentCoroutineContext().ensureActive()
@@ -243,21 +269,21 @@ class DownloadEngine(
                     if (ranges && d.etag != null && tag != null && tag != d.etag)
                         throw FatalException(s(R.string.svc_err_changed))
                     val src = (resp.body ?: throw IOException(s(R.string.svc_err_empty_body))).byteStream()
-                    RandomAccessFile(part, "rw").use { raf ->
-                        raf.seek(seg.pos.get())
+                    part.openWriter().use { w ->
+                        w.seek(seg.pos.get())
                         val buf = ByteArray(64 * 1024)
                         while (true) {
                             currentCoroutineContext().ensureActive()
                             val want = min(buf.size.toLong(), seg.end - seg.pos.get() + 1).toInt()
                             if (want <= 0) break
-                            val n = src.read(buf, 0, want)
+                            val grant = limiter.acquire(want) // jatah dari pembatas global bersama
+                            val n = src.read(buf, 0, grant)
+                            limiter.giveBack(grant - max(n, 0))
                             if (n < 0) {
                                 if (seg.end >= UNKNOWN_END) seg.end = seg.pos.get() - 1
                                 break
                             }
-                            val wait = limiter.reserve(n)
-                            if (wait > 0) delay(wait)
-                            raf.write(buf, 0, n)
+                            w.write(buf, n)
                             seg.pos.addAndGet(n.toLong())
                         }
                     }
@@ -278,12 +304,12 @@ class DownloadEngine(
         }
     }
 
-    private suspend fun finish(d: DownloadEntity, part: File, segs: List<Seg>) {
+    private suspend fun finish(d: DownloadEntity, part: Part, segs: List<Seg>) {
         val done = segs.sumOf { it.done() }
         val total = if (d.totalBytes >= 0) d.totalBytes else done
         if (done != total) throw IOException(s(R.string.svc_err_size_incomplete, done, total))
         if (part.length() != total) {
-            if (d.totalBytes < 0) RandomAccessFile(part, "rw").use { it.setLength(total) }
+            if (d.totalBytes < 0) part.ensureSize(total)
             else throw IOException(s(R.string.svc_err_size_mismatch))
         }
         if (d.sha256.isNotBlank() && !sha256(part).equals(d.sha256.trim(), ignoreCase = true)) {
@@ -296,9 +322,9 @@ class DownloadEngine(
         withContext(NonCancellable) {
             val ext = d.fileName.substringAfterLast('.', "").lowercase()
             val name = if (!d.nameLocked && (ext.isEmpty() || ext == "bin")) {
-                Names.sniffExt(part)?.let { d.fileName.removeSuffix(".bin") + "." + it } ?: d.fileName
+                part.sniffExt()?.let { d.fileName.removeSuffix(".bin") + "." + it } ?: d.fileName
             } else d.fileName
-            val path = Storage.finalize(ctx, part, name, d.mimeType, settings.state.value.saveTreeUri)
+            val path = part.finalize(name, d.mimeType, settings.state.value.saveTreeUri)
             val cur = dao.get(d.id) ?: return@withContext
             dao.update(
                 cur.copy(
@@ -311,7 +337,13 @@ class DownloadEngine(
         }
     }
 
-    private fun sha256(f: File): String {
+    private fun meta(d: DownloadEntity, ranges: Boolean) = org.json.JSONObject()
+        .put("id", d.id).put("url", d.url).put("fileName", d.fileName).put("totalBytes", d.totalBytes)
+        .put("mimeType", d.mimeType ?: "").put("rangeSupported", ranges).put("etag", d.etag ?: "")
+        .put("lastModified", lastModified[d.id] ?: "").put("connections", d.connections)
+        .put("createdAt", d.createdAt).put("preparedAt", System.currentTimeMillis()).toString(2)
+
+    private fun sha256(f: Part): String {
         val md = MessageDigest.getInstance("SHA-256")
         f.inputStream().use { i ->
             val b = ByteArray(256 * 1024)

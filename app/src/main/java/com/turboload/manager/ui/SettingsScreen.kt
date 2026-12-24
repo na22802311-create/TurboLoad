@@ -86,7 +86,7 @@ fun SettingsScreen(vm: MainViewModel, onOpen: (String) -> Unit) {
             Text(stringResource(R.string.set_connections, p.maxConnections))
             Slider(p.maxConnections.toFloat(), { v -> vm.update { it.copy(maxConnections = v.toInt()) } }, valueRange = 1f..32f, steps = 30)
             OutlinedTextField(
-                speedText, { t -> speedText = t.filter(Char::isDigit); vm.update { it.copy(speedLimitKbps = speedText.toIntOrNull() ?: 0) } },
+                speedText, { t -> speedText = t.filter(Char::isDigit).take(7); vm.update { it.copy(speedLimitKbps = speedText.toIntOrNull() ?: 0) } },
                 label = { Text(stringResource(R.string.set_speed_limit)) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
             )

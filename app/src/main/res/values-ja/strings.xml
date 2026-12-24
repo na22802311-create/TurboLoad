@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">SHA-256 チェックサムが一致しないため、ファイルを破棄しました</string>
     <string name="svc_err_folder">保存先フォルダにアクセスできません。設定でもう一度選択してください。</string>
     <string name="svc_err_create">選択したフォルダにファイルを作成できませんでした</string>
+    <string name="svc_err_no_space">ストレージの空き容量が不足しています：必要 %1$s、空き %2$s</string>
     <string name="svc_err_open">保存先ファイルを開けませんでした</string>
     <string name="svc_file_fallback">ファイル</string>
     <string name="set_up_to_date">TurboLoad は最新です。</string>

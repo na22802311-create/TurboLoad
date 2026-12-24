@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">La suma de verificación SHA-256 no coincide; archivo descartado</string>
     <string name="svc_err_folder">No se puede acceder a la carpeta de almacenamiento. Vuelve a elegirla en Ajustes.</string>
     <string name="svc_err_create">No se pudo crear el archivo en la carpeta elegida</string>
+    <string name="svc_err_no_space">Espacio insuficiente: se necesitan %1$s, hay %2$s</string>
     <string name="svc_err_open">No se pudo abrir el archivo de destino</string>
     <string name="svc_file_fallback">archivo</string>
     <string name="set_up_to_date">TurboLoad está actualizado.</string>

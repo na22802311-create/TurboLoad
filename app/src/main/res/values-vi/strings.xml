@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">Checksum SHA-256 không khớp; tệp đã bị loại bỏ</string>
     <string name="svc_err_folder">Không truy cập được thư mục lưu trữ. Hãy chọn lại trong Cài đặt.</string>
     <string name="svc_err_create">Không thể tạo tệp trong thư mục đã chọn</string>
+    <string name="svc_err_no_space">Không đủ dung lượng: cần %1$s, còn %2$s</string>
     <string name="svc_err_open">Không thể mở tệp đích</string>
     <string name="svc_file_fallback">tệp</string>
     <string name="set_up_to_date">TurboLoad đã là bản mới nhất.</string>

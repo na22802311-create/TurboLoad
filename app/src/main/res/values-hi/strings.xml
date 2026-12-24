@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">SHA-256 चेकसम मेल नहीं खाता; फ़ाइल हटा दी गई</string>
     <string name="svc_err_folder">स्टोरेज फ़ोल्डर तक पहुँच नहीं हो पा रही। इसे सेटिंग में फिर से चुनें।</string>
     <string name="svc_err_create">चुने गए फ़ोल्डर में फ़ाइल बनाने में विफल</string>
+    <string name="svc_err_no_space">स्टोरेज जगह पर्याप्त नहीं: %1$s चाहिए, %2$s उपलब्ध</string>
     <string name="svc_err_open">गंतव्य फ़ाइल खोलने में विफल</string>
     <string name="svc_file_fallback">फ़ाइल</string>
     <string name="set_up_to_date">TurboLoad अप टू डेट है।</string>

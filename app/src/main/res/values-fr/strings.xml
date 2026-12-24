@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">La somme de contrôle SHA-256 ne correspond pas ; fichier supprimé</string>
     <string name="svc_err_folder">Le dossier de stockage est inaccessible. Choisissez-le à nouveau dans les Réglages.</string>
     <string name="svc_err_create">Impossible de créer le fichier dans le dossier choisi</string>
+    <string name="svc_err_no_space">Espace insuffisant : %1$s nécessaires, %2$s disponibles</string>
     <string name="svc_err_open">Impossible d\'ouvrir le fichier de destination</string>
     <string name="svc_file_fallback">fichier</string>
     <string name="set_up_to_date">TurboLoad est à jour.</string>

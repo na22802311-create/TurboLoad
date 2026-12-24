@@ -33,6 +33,8 @@ class DownloadManager(
         scope.launch {
             val resume = settings.state.value.autoResume
             dao.pending().forEach { dao.setStatus(it.id, if (resume) Status.QUEUED else Status.PAUSED, null) }
+            // Sisa berkas sementara milik unduhan yang sudah dihapus (hanya nama N.part/N.json di folder kerja TurboLoad).
+            for (t in setOf("", settings.state.value.saveTreeUri)) Part.sweep(ctx, t) { dao.get(it) != null }
             pump()
         }
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
@@ -164,7 +166,7 @@ class DownloadManager(
     }
 
     private suspend fun cleanup(id: Long) {
-        File(Storage.workDir(ctx), "$id.part").delete()
+        dao.get(id)?.let { Part(ctx, it.workTree, id).delete() }
         dao.deleteSegments(id)
     }
 }

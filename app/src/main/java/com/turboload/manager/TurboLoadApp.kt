@@ -15,7 +15,7 @@ import com.turboload.manager.update.UpdateSettings
 
 class AppContainer(ctx: Context) {
     val settings = AppSettings(ctx)
-    val dao = Room.databaseBuilder(ctx, AppDatabase::class.java, "turboload_database").build().dao()
+    val dao = Room.databaseBuilder(ctx, AppDatabase::class.java, "turboload_database").addMigrations(AppDatabase.MIGRATION_1_2).build().dao()
     val manager = DownloadManager(ctx, dao, settings)
     val addDownload = AddDownloadUseCase(ctx, dao, manager, settings)
     val updates = UpdateChecker(ctx, UpdateSettings(ctx))

@@ -28,7 +28,10 @@ object Names {
     /** Ekstensi dari byte awal berkas (magic number); null bila tidak dikenali. */
     fun sniffExt(f: File): String? {
         val b = ByteArray(16)
-        val n = f.inputStream().use { it.read(b) }
+        return sniff(b, f.inputStream().use { it.read(b) })
+    }
+
+    fun sniff(b: ByteArray, n: Int): String? {
         fun at(i: Int, s: String) = n >= i + s.length && s.indices.all { b[i + it] == s[it].code.toByte() }
         return when {
             at(0, "PK\u0003\u0004") -> "zip"

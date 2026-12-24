@@ -31,6 +31,8 @@ data class DownloadEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val completedAt: Long = 0,
     val scheduledAt: Long = 0,
+    /** Folder pilihan pengguna (URI SAF) saat unduhan dibuat; "" = folder kerja aplikasi. Berkas sementara dan akhir ikut ke sini. */
+    val workTree: String = "",
 )
 
 @Entity(tableName = "segments", indices = [Index("downloadId")])
@@ -86,7 +88,15 @@ abstract class DownloadDao {
     }
 }
 
-@Database(entities = [DownloadEntity::class, SegmentEntity::class], version = 1, exportSchema = false)
+@Database(entities = [DownloadEntity::class, SegmentEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
+    companion object {
+        val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE downloads ADD COLUMN workTree TEXT NOT NULL DEFAULT ''")
+            }
+        }
+    }
+
     abstract fun dao(): DownloadDao
 }

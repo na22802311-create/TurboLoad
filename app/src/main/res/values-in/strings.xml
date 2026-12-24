@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">Checksum SHA-256 tidak cocok; berkas dibuang</string>
     <string name="svc_err_folder">Folder penyimpanan tidak dapat diakses. Pilih ulang di Pengaturan.</string>
     <string name="svc_err_create">Gagal membuat berkas di folder pilihan</string>
+    <string name="svc_err_no_space">Ruang penyimpanan tidak cukup: butuh %1$s, tersedia %2$s</string>
     <string name="svc_err_open">Gagal membuka berkas tujuan</string>
     <string name="svc_file_fallback">berkas</string>
     <string name="set_up_to_date">TurboLoad sudah versi terbaru.</string>

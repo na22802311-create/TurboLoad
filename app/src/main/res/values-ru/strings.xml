@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">Контрольная сумма SHA-256 не совпадает; файл удалён</string>
     <string name="svc_err_folder">Папка для хранения недоступна. Выберите её заново в настройках.</string>
     <string name="svc_err_create">Не удалось создать файл в выбранной папке</string>
+    <string name="svc_err_no_space">Недостаточно места: нужно %1$s, доступно %2$s</string>
     <string name="svc_err_open">Не удалось открыть файл назначения</string>
     <string name="svc_file_fallback">файл</string>
     <string name="set_up_to_date">У вас последняя версия TurboLoad.</string>

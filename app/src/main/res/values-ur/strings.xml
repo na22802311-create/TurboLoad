@@ -254,6 +254,7 @@
     <string name="svc_err_checksum">SHA-256 چیک سم مطابقت نہیں رکھتا؛ فائل رد کر دی گئی</string>
     <string name="svc_err_folder">اسٹوریج فولڈر تک رسائی نہیں ہو رہی۔ اسے سیٹنگز میں دوبارہ منتخب کریں۔</string>
     <string name="svc_err_create">منتخب فولڈر میں فائل بنانے میں ناکامی</string>
+    <string name="svc_err_no_space">اسٹوریج کی جگہ ناکافی ہے: درکار %1$s، دستیاب %2$s</string>
     <string name="svc_err_open">منزل کی فائل کھولنے میں ناکامی</string>
     <string name="svc_file_fallback">فائل</string>
     <string name="set_up_to_date">TurboLoad اپ ٹو ڈیٹ ہے۔</string>
