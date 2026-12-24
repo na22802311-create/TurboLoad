@@ -322,7 +322,9 @@ class DownloadEngine(
         withContext(NonCancellable) {
             val ext = d.fileName.substringAfterLast('.', "").lowercase()
             val name = if (!d.nameLocked && (ext.isEmpty() || ext == "bin")) {
-                part.sniffExt()?.let { d.fileName.removeSuffix(".bin") + "." + it } ?: d.fileName
+                val mimeExt = d.mimeType?.takeIf { it != "application/octet-stream" }
+                    ?.let { android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
+                (part.sniffExt() ?: mimeExt)?.let { d.fileName.removeSuffix(".bin") + "." + it } ?: d.fileName
             } else d.fileName
             val path = part.finalize(name, d.mimeType, settings.state.value.saveTreeUri)
             val cur = dao.get(d.id) ?: return@withContext

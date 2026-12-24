@@ -114,7 +114,7 @@ class Part(private val ctx: Context, private val tree: String, private val id: L
             if (moved != null) return moved.toString()
         }
         // Provider tidak mendukung ganti nama/pindah: salin (cara lama), dan bersihkan hasil setengah jadi bila gagal.
-        val dest = r.createFile(Storage.guessMime(unique), unique) ?: throw IOException(s(R.string.svc_err_create))
+        val dest = Storage.createExact(r, unique) ?: throw IOException(s(R.string.svc_err_create))
         try {
             (cr.openOutputStream(dest.uri, "w") ?: throw IOException(s(R.string.svc_err_open))).use { o ->
                 (cr.openInputStream(src.uri) ?: throw IOException(s(R.string.svc_err_open))).use { it.copyTo(o, 256 * 1024) }

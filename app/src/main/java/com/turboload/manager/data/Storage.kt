@@ -74,6 +74,13 @@ object Storage {
         MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
             ?: "application/octet-stream"
 
+    /** Membuat dokumen SAF dengan nama persis [name]; sebagian provider menambah ".bin" pada tipe octet-stream, jadi dikembalikan. */
+    fun createExact(dir: DocumentFile, name: String): DocumentFile? {
+        val f = dir.createFile(guessMime(name), name) ?: return null
+        if (f.name != name) f.renameTo(name)
+        return dir.findFile(name) ?: f
+    }
+
     fun uniqueName(name: String, exists: (String) -> Boolean): String {
         if (!exists(name)) return name
         val base = name.substringBeforeLast('.', name)
@@ -91,7 +98,7 @@ object Storage {
             if (tree == null || !tree.canWrite())
                 throw IOException(s(ctx, R.string.svc_err_folder))
             val unique = uniqueName(safe) { tree.findFile(it) != null }
-            val doc = tree.createFile(guessMime(unique), unique)
+            val doc = createExact(tree, unique)
                 ?: throw IOException(s(ctx, R.string.svc_err_create))
             try {
                 val out = ctx.contentResolver.openOutputStream(doc.uri, "w")
