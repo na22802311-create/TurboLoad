@@ -318,7 +318,7 @@
     <string name="set_upd_note">TurboLoad hiçbir güncellemeyi sessizce indirmez veya yüklemez: her güncellemeyi siz onaylarsınız ve Android yükleyicisi bir kez daha sorar.</string>
     <string name="set_sec_about">Uygulama hakkında</string>
     <string name="set_version">Sürüm %1$s</string>
-    <string name="set_about_desc">TurboLoad, bilgisayardaki Internet Download Manager (IDM) gibi hızlı, kararlı ve verimli bir indirme deneyimi sunmak için tasarlanmış, gelişmiş bir Android indirme yöneticisidir.</string>
+    <string name="set_about_desc">TurboLoad, hızlı, kararlı ve verimli bir indirme deneyimi sunmak için tasarlanmış, gelişmiş bir Android indirme yöneticisidir.</string>
     <string name="set_about_slogan">\"Daha Hızlı İndir. Daha Akıllı İndir.\"</string>
     <string name="intro_tagline">Gelişmiş Android İndirme Yöneticisi</string>
     <string name="intro_slogan">Daha Hızlı İndir. Daha Akıllı İndir.</string>

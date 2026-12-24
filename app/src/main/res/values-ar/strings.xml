@@ -318,7 +318,7 @@
     <string name="set_upd_note">لا يقوم TurboLoad أبدًا بتنزيل أي تحديث أو تثبيته بصمت: أنت توافق على كل تحديث، ويطلب مثبّت Android موافقتك مرة أخرى.</string>
     <string name="set_sec_about">حول التطبيق</string>
     <string name="set_version">الإصدار %1$s</string>
-    <string name="set_about_desc">TurboLoad مدير تنزيلات متقدم لنظام Android، صُمم لتوفير تجربة تنزيل سريعة ومستقرة وفعّالة مثل Internet Download Manager (IDM) على الحاسوب.</string>
+    <string name="set_about_desc">TurboLoad مدير تنزيلات متقدم لنظام Android، صُمم لتقديم تجربة تنزيل سريعة ومستقرة وفعّالة.</string>
     <string name="set_about_slogan">\"نزّل أسرع. نزّل أذكى.\"</string>
     <string name="intro_tagline">مدير تنزيلات متقدم لنظام Android</string>
     <string name="intro_slogan">نزّل أسرع. نزّل أذكى.</string>

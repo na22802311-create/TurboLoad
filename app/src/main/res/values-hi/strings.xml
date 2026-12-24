@@ -318,7 +318,7 @@
     <string name="set_upd_note">TurboLoad कभी चुपचाप कोई अपडेट डाउनलोड या इंस्टॉल नहीं करता: हर अपडेट की मंज़ूरी आप देते हैं, और Android का इंस्टॉलर दोबारा पूछता है।</string>
     <string name="set_sec_about">ऐप के बारे में</string>
     <string name="set_version">वर्शन %1$s</string>
-    <string name="set_about_desc">TurboLoad एक Android एडवांस्ड डाउनलोड मैनेजर है, जिसे पीसी पर Internet Download Manager (IDM) जैसा तेज़, स्थिर और कुशल डाउनलोड अनुभव देने के लिए बनाया गया है।</string>
+    <string name="set_about_desc">TurboLoad एक एडवांस्ड Android डाउनलोड मैनेजर है, जिसे तेज़, स्थिर और कुशल डाउनलोड अनुभव देने के लिए बनाया गया है।</string>
     <string name="set_about_slogan">\"तेज़ डाउनलोड करें। समझदारी से डाउनलोड करें।\"</string>
     <string name="intro_tagline">एडवांस्ड Android डाउनलोड मैनेजर</string>
     <string name="intro_slogan">तेज़ डाउनलोड करें। समझदारी से डाउनलोड करें।</string>

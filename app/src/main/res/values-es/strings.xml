@@ -318,7 +318,7 @@
     <string name="set_upd_note">TurboLoad nunca descarga ni instala una actualización en silencio: tú apruebas cada una y el instalador de Android vuelve a preguntar.</string>
     <string name="set_sec_about">Acerca de la app</string>
     <string name="set_version">Versión %1$s</string>
-    <string name="set_about_desc">TurboLoad es un gestor de descargas avanzado para Android, diseñado para ofrecer una experiencia de descarga rápida, estable y eficiente, como Internet Download Manager (IDM) en PC.</string>
+    <string name="set_about_desc">TurboLoad es un gestor de descargas avanzado para Android, diseñado para ofrecer una experiencia de descarga rápida, estable y eficiente.</string>
     <string name="set_about_slogan">\"Descarga más rápido. Descarga más inteligente.\"</string>
     <string name="intro_tagline">Gestor de descargas avanzado para Android</string>
     <string name="intro_slogan">Descarga más rápido. Descarga más inteligente.</string>

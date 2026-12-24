@@ -318,7 +318,7 @@
     <string name="set_upd_note">TurboLoad никогда не скачивает и не устанавливает обновления втихую: вы подтверждаете каждое обновление, а установщик Android спрашивает ещё раз.</string>
     <string name="set_sec_about">О приложении</string>
     <string name="set_version">Версия %1$s</string>
-    <string name="set_about_desc">TurboLoad — продвинутый менеджер загрузок для Android: быстрая, стабильная и эффективная загрузка, как в Internet Download Manager (IDM) на ПК.</string>
+    <string name="set_about_desc">TurboLoad — продвинутый менеджер загрузок для Android, созданный для быстрой, стабильной и эффективной загрузки файлов.</string>
     <string name="set_about_slogan">«Качайте быстрее. Качайте умнее.»</string>
     <string name="intro_tagline">Продвинутый менеджер загрузок для Android</string>
     <string name="intro_slogan">Качайте быстрее. Качайте умнее.</string>

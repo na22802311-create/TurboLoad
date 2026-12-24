@@ -318,7 +318,7 @@
     <string name="set_upd_note">TurboLoad ไม่เคยดาวน์โหลดหรือติดตั้งอัปเดตแบบเงียบๆ คุณต้องอนุมัติทุกอัปเดต และตัวติดตั้งของ Android จะถามอีกครั้ง</string>
     <string name="set_sec_about">เกี่ยวกับแอป</string>
     <string name="set_version">เวอร์ชัน %1$s</string>
-    <string name="set_about_desc">TurboLoad เป็นตัวจัดการดาวน์โหลดขั้นสูงสำหรับ Android ที่ออกแบบมาเพื่อประสบการณ์ดาวน์โหลดที่เร็ว เสถียร และมีประสิทธิภาพ เหมือน Internet Download Manager (IDM) บนพีซี</string>
+    <string name="set_about_desc">TurboLoad เป็นตัวจัดการดาวน์โหลดขั้นสูงสำหรับ Android ที่ออกแบบมาเพื่อประสบการณ์ดาวน์โหลดที่รวดเร็ว เสถียร และมีประสิทธิภาพ</string>
     <string name="set_about_slogan">\"ดาวน์โหลดไวขึ้น ดาวน์โหลดฉลาดขึ้น\"</string>
     <string name="intro_tagline">ตัวจัดการดาวน์โหลดขั้นสูงสำหรับ Android</string>
     <string name="intro_slogan">ดาวน์โหลดไวขึ้น ดาวน์โหลดฉลาดขึ้น</string>

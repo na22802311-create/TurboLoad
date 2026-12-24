@@ -318,7 +318,7 @@
     <string name="set_upd_note">TurboLoad không bao giờ tải hoặc cài đặt bản cập nhật một cách âm thầm: bạn phê duyệt mọi bản cập nhật, và trình cài đặt của Android sẽ hỏi lại.</string>
     <string name="set_sec_about">Giới thiệu ứng dụng</string>
     <string name="set_version">Phiên bản %1$s</string>
-    <string name="set_about_desc">TurboLoad là trình quản lý tải xuống nâng cao cho Android, được thiết kế để mang lại trải nghiệm tải xuống nhanh, ổn định và hiệu quả như Internet Download Manager (IDM) trên máy tính.</string>
+    <string name="set_about_desc">TurboLoad là trình quản lý tải xuống nâng cao cho Android, được thiết kế để mang lại trải nghiệm tải xuống nhanh, ổn định và hiệu quả.</string>
     <string name="set_about_slogan">\"Tải nhanh hơn. Tải thông minh hơn.\"</string>
     <string name="intro_tagline">Trình quản lý tải xuống nâng cao cho Android</string>
     <string name="intro_slogan">Tải nhanh hơn. Tải thông minh hơn.</string>

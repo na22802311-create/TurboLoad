@@ -318,7 +318,7 @@
     <string name="set_upd_note">TurboLoad는 업데이트를 몰래 다운로드하거나 설치하지 않습니다. 모든 업데이트는 사용자가 승인하며, Android 설치 프로그램이 한 번 더 확인합니다.</string>
     <string name="set_sec_about">앱 정보</string>
     <string name="set_version">버전 %1$s</string>
-    <string name="set_about_desc">TurboLoad는 PC의 Internet Download Manager(IDM)처럼 빠르고 안정적이며 효율적인 다운로드 환경을 제공하도록 만든 Android 고급 다운로드 관리자입니다.</string>
+    <string name="set_about_desc">TurboLoad는 빠르고 안정적이며 효율적인 다운로드 환경을 제공하도록 만든 Android 고급 다운로드 관리자입니다.</string>
     <string name="set_about_slogan">\"더 빠르게, 더 똑똑하게 다운로드.\"</string>
     <string name="intro_tagline">고급 Android 다운로드 관리자</string>
     <string name="intro_slogan">더 빠르게, 더 똑똑하게 다운로드.</string>
