@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">建立資料夾</string>
     <string name="files_all">全部</string>
     <string name="files_empty">尚無檔案。</string>
+    <string name="files_count">%1$d 個檔案</string>
+    <string name="files_modified">修改於 %1$s</string>
+    <string name="files_root">舊檔案（不在分類資料夾中）</string>
     <string name="files_missing">找不到檔案</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">選單</string>

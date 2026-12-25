@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">สร้างโฟลเดอร์</string>
     <string name="files_all">ทั้งหมด</string>
     <string name="files_empty">ยังไม่มีไฟล์</string>
+    <string name="files_count">%1$d ไฟล์</string>
+    <string name="files_modified">แก้ไขเมื่อ %1$s</string>
+    <string name="files_root">ไฟล์เก่า (นอกโฟลเดอร์)</string>
     <string name="files_missing">ไม่พบไฟล์</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">เมนู</string>

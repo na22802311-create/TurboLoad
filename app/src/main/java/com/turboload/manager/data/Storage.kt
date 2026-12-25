@@ -97,8 +97,9 @@ object Storage {
             val tree = DocumentFile.fromTreeUri(ctx, Uri.parse(treeUri))
             if (tree == null || !tree.canWrite())
                 throw IOException(s(ctx, R.string.svc_err_folder))
-            val unique = uniqueName(safe) { tree.findFile(it) != null }
-            val doc = createExact(tree, unique)
+            val target = Folders.target(tree, Folders.of(safe, mime)) ?: throw IOException(s(ctx, R.string.svc_err_create))
+            val unique = uniqueName(safe) { target.findFile(it) != null }
+            val doc = createExact(target, unique)
                 ?: throw IOException(s(ctx, R.string.svc_err_create))
             try {
                 val out = ctx.contentResolver.openOutputStream(doc.uri, "w")
@@ -110,7 +111,7 @@ object Storage {
             }
             return doc.uri.toString() // .part dihapus pemanggil, setelah status Selesai tercatat
         }
-        val dir = baseDir(ctx)
+        val dir = Folders.localDir(baseDir(ctx), Folders.of(safe, mime))
         val dest = File(dir, uniqueName(safe) { File(dir, it).exists() })
         if (!part.renameTo(dest)) {
             part.copyTo(dest)
@@ -161,7 +162,8 @@ object Storage {
     fun createFolder(ctx: Context, treeUri: String, name: String): Boolean {
         val n = Names.sanitize(name)
         if (treeUri.isNotBlank()) {
-            val tree = DocumentFile.fromTreeUri(ctx, Uri.parse(treeUri)) ?: return false
+            val root = DocumentFile.fromTreeUri(ctx, Uri.parse(treeUri)) ?: return false
+            val tree = root.findFile(Folders.ROOT)?.takeIf { it.isDirectory } ?: root.createDirectory(Folders.ROOT) ?: return false
             return tree.findFile(n) != null || tree.createDirectory(n) != null
         }
         return File(baseDir(ctx), n).let { it.exists() || it.mkdirs() }

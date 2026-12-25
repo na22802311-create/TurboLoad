@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">新建文件夹</string>
     <string name="files_all">全部</string>
     <string name="files_empty">暂无文件。</string>
+    <string name="files_count">%1$d 个文件</string>
+    <string name="files_modified">修改于 %1$s</string>
+    <string name="files_root">旧文件（不在分类文件夹中）</string>
     <string name="files_missing">找不到文件</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">菜单</string>

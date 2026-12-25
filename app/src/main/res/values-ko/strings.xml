@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">폴더 만들기</string>
     <string name="files_all">전체</string>
     <string name="files_empty">아직 파일이 없습니다.</string>
+    <string name="files_count">파일 %1$d개</string>
+    <string name="files_modified">수정일 %1$s</string>
+    <string name="files_root">이전 파일(폴더 밖)</string>
     <string name="files_missing">파일을 찾을 수 없습니다</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">메뉴</string>

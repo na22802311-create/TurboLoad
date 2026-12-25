@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">Tạo thư mục</string>
     <string name="files_all">Tất cả</string>
     <string name="files_empty">Chưa có tệp nào.</string>
+    <string name="files_count">%1$d tệp</string>
+    <string name="files_modified">Sửa đổi %1$s</string>
+    <string name="files_root">Tệp cũ (ngoài thư mục)</string>
     <string name="files_missing">Không tìm thấy tệp</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">Menu</string>

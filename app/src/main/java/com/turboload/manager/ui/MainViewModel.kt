@@ -159,6 +159,9 @@ class MainViewModel(private val app: TurboLoadApp) : ViewModel() {
     }
 
     fun folders(): List<File> = Storage.folders(app)
+    val saveTree get() = prefs.value.saveTreeUri
+    suspend fun folderOverview() = withContext(Dispatchers.IO) { Folders.overview(app, saveTree) }
+    suspend fun folderFiles(f: String) = withContext(Dispatchers.IO) { Folders.list(app, saveTree, f) }
 
     // ---- Ekspor/impor daftar + konfigurasi (password dan cookie sengaja tidak diekspor) ----
     suspend fun export(uri: Uri): Boolean = withContext(Dispatchers.IO) {

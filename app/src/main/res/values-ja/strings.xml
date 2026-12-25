@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">フォルダを作成</string>
     <string name="files_all">すべて</string>
     <string name="files_empty">ファイルはまだありません。</string>
+    <string name="files_count">%1$d 件のファイル</string>
+    <string name="files_modified">更新日: %1$s</string>
+    <string name="files_root">以前のファイル（フォルダー外）</string>
     <string name="files_missing">ファイルが見つかりません</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">メニュー</string>

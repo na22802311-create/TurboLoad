@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">Buat folder</string>
     <string name="files_all">Semua</string>
     <string name="files_empty">Belum ada berkas.</string>
+    <string name="files_count">%1$d berkas</string>
+    <string name="files_modified">Diubah %1$s</string>
+    <string name="files_root">File lama (di luar folder)</string>
     <string name="files_missing">Berkas tidak ditemukan</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">Menu</string>

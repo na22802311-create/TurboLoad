@@ -103,18 +103,18 @@ class Part(private val ctx: Context, private val tree: String, private val id: L
     /** Memindahkan berkas sementara ke lokasi akhir; mengembalikan path atau content-uri. */
     fun finalize(name: String, mime: String?, legacyTree: String): String {
         if (!saf) return Storage.finalize(ctx, local, name, mime, legacyTree)
-        val r = root
+        val target = Folders.target(root, Folders.of(Names.sanitize(name), mime)) ?: throw IOException(s(R.string.svc_err_create))
         var src = doc()
-        val unique = Storage.uniqueName(Names.sanitize(name)) { r.findFile(it) != null }
+        val unique = Storage.uniqueName(Names.sanitize(name)) { target.findFile(it) != null }
         // Ganti nama di tempat, lalu pindah ke folder pilihan: instan, tanpa menyalin ulang 1+ GB.
         val renamed = runCatching { DocumentsContract.renameDocument(cr, src.uri, unique) }.getOrNull()
         if (renamed != null) {
             src = DocumentFile.fromSingleUri(ctx, renamed) ?: src
-            val moved = runCatching { DocumentsContract.moveDocument(cr, renamed, tmpDir(false)!!.uri, r.uri) }.getOrNull()
+            val moved = runCatching { DocumentsContract.moveDocument(cr, renamed, tmpDir(false)!!.uri, target.uri) }.getOrNull()
             if (moved != null) return moved.toString()
         }
         // Provider tidak mendukung ganti nama/pindah: salin (cara lama), dan bersihkan hasil setengah jadi bila gagal.
-        val dest = Storage.createExact(r, unique) ?: throw IOException(s(R.string.svc_err_create))
+        val dest = Storage.createExact(target, unique) ?: throw IOException(s(R.string.svc_err_create))
         try {
             (cr.openOutputStream(dest.uri, "w") ?: throw IOException(s(R.string.svc_err_open))).use { o ->
                 (cr.openInputStream(src.uri) ?: throw IOException(s(R.string.svc_err_open))).use { it.copyTo(o, 256 * 1024) }

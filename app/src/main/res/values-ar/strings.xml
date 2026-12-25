@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">إنشاء مجلد</string>
     <string name="files_all">الكل</string>
     <string name="files_empty">لا توجد ملفات بعد.</string>
+    <string name="files_count">%1$d ملفات</string>
+    <string name="files_modified">آخر تعديل %1$s</string>
+    <string name="files_root">ملفات أقدم (خارج المجلدات)</string>
     <string name="files_missing">الملف غير موجود</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">القائمة</string>

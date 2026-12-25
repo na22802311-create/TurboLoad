@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">Créer un dossier</string>
     <string name="files_all">Tous</string>
     <string name="files_empty">Aucun fichier pour le moment.</string>
+    <string name="files_count">%1$d fichiers</string>
+    <string name="files_modified">Modifié le %1$s</string>
+    <string name="files_root">Anciens fichiers (hors dossiers)</string>
     <string name="files_missing">Fichier introuvable</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">Menu</string>

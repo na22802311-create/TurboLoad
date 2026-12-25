@@ -143,6 +143,9 @@
     <string name="files_new_folder_cd">Create folder</string>
     <string name="files_all">All</string>
     <string name="files_empty">No files yet.</string>
+    <string name="files_count">%1$d files</string>
+    <string name="files_modified">Modified %1$s</string>
+    <string name="files_root">Older files (outside folders)</string>
     <string name="files_missing">File not found</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">Menu</string>

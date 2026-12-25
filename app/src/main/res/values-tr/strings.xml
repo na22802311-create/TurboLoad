@@ -141,6 +141,9 @@
     <string name="files_new_folder_cd">Klasör oluştur</string>
     <string name="files_all">Tümü</string>
     <string name="files_empty">Henüz dosya yok.</string>
+    <string name="files_count">%1$d dosya</string>
+    <string name="files_modified">Değiştirilme: %1$s</string>
+    <string name="files_root">Eski dosyalar (klasör dışı)</string>
     <string name="files_missing">Dosya bulunamadı</string>
     <string name="files_size_cat">%1$s • %2$s</string>
     <string name="files_menu">Menü</string>
